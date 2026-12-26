@@ -314,7 +314,7 @@ $("#marketHistory").addEventListener("click",e=>{const b=e.target.closest("[data
 
 function saveScannedReceipt(url){
   let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Cole um endereço válido do QR Code da nota.")};
-  if(parsed.protocol!=="https:"||!/(fazenda|sefaz|nfce|nfe)/i.test(parsed.hostname))throw new Error("Por segurança, use o endereço HTTPS oficial que aparece no QR Code da NFC-e.");
+  if(parsed.protocol!=="https:"||!/(fazenda|sef|nfce|nfe)/i.test(parsed.hostname))throw new Error("Por segurança, use o endereço HTTPS oficial que aparece no QR Code da NFC-e.");
   const params=parsed.searchParams.get("p")||"",key=(params.match(/\d{44}/)||[])[0]||(url.match(/\d{44}/)||[])[0]||"";
   const receipt={id:crypto.randomUUID(),name:"NFC-e "+(key||"identificada"),date:today,status:"QR Code identificado — consulta oficial pendente",qrUrl:parsed.href,accessKey:key,store:"",source:"qrcode",createdAt:new Date().toISOString()};
   state.receipts.unshift(receipt);saveState();
@@ -326,10 +326,21 @@ $("#receiptQrForm").addEventListener("submit",e=>{e.preventDefault();try{saveSca
 $("#receiptQrImage").addEventListener("change",async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
-  if(!("BarcodeDetector" in window))throw new Error("Este navegador não oferece leitura de QR Code pela câmera/arquivo. Use a opção de colar o endereço do QR Code abaixo.");
-  const detector=new BarcodeDetector({formats:["qr_code"]}),bitmap=await createImageBitmap(file),codes=await detector.detect(bitmap);bitmap.close();
-  if(!codes.length)throw new Error("Não encontrei um QR Code nessa imagem. Tente uma foto mais nítida e aproximada.");
-  $("#receiptQrText").value=codes[0].rawValue;saveScannedReceipt(codes[0].rawValue);
+  const bitmap=await createImageBitmap(file);
+  let raw="";
+  if("BarcodeDetector" in window){
+    const detector=new BarcodeDetector({formats:["qr_code"]}),codes=await detector.detect(bitmap);
+    raw=codes[0]?.rawValue||"";
+  }else{
+    const module=await import("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/+esm");
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+    canvas.width=bitmap.width;canvas.height=bitmap.height;ctx.drawImage(bitmap,0,0);
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+    raw=(module.default||module)(pixels.data,pixels.width,pixels.height,{inversionAttempts:"attemptBoth"})?.data||"";
+  }
+  bitmap.close();
+  if(!raw)throw new Error("Não encontrei um QR Code nessa imagem. Tente uma foto mais nítida e aproximada.");
+  $("#receiptQrText").value=raw;saveScannedReceipt(raw);
  }catch(err){$("#receiptStatus").textContent=err.message||"Não foi possível ler a imagem."}
  e.target.value="";
 });
