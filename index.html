@@ -320,7 +320,7 @@
       ['vevA6XpZouPo4kUfbRaHipWHG2y1','ratotimaoferreira@gmail.com'],
       ['LLrwhONK2HO2jQ05PKX0GiaaeQ73','naelinoronha@gmail.com']
     ]);
-    const isAllowedUser = user => isAllowedUser(user) && (user.email || '').toLowerCase() === allowedEmails.get(user.uid);
+    const isAllowedUser = user => !!user && allowedUIDs.has(user.uid) && (user.email || '').toLowerCase() === allowedEmails.get(user.uid);
     // O acesso aos dados continua protegido pelas regras do Firestore por UID. A validação de e-mail no cliente é uma camada adicional de interface.
     const PENDING_KEY = 'planner-familiar-pending-v1';
     function correctJanuaryIncome(plannerState) {
@@ -446,6 +446,8 @@
         'auth/email-already-in-use':'Este e-mail já possui uma conta. Tente entrar.',
         'auth/invalid-credential':'E-mail ou senha incorretos.',
         'auth/popup-closed-by-user':'A janela do Google foi fechada antes da conclusão.',
+        'auth/popup-blocked':'O navegador bloqueou a janela do Google. Abra o planner diretamente no Safari ou Chrome e tente novamente.',
+        'auth/cancelled-popup-request':'O navegador cancelou a janela de login. Abra o planner diretamente no Safari ou Chrome e tente novamente.',
         'auth/unauthorized-domain':'Este domínio ainda não está autorizado no Firebase Authentication.'
       };
       errorBox.textContent = messages[error.code] || `Não foi possível entrar (${error.code || 'erro'}). Confira a configuração do Firebase.`;
