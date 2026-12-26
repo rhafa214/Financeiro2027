@@ -317,6 +317,18 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const allowedUIDs = new Set(['vevA6XpZouPo4kUfbRaHipWHG2y1','LLrwhONK2HO2jQ05PKX0GiaaeQ73']);
+    const PENDING_KEY = 'planner-familiar-pending-v1';
+    function mergeFamilyStates(cloudState, localState) {
+      const merged = { ...(cloudState || {}), ...(localState || {}) };
+      for (const key of ['movements','bills','billTemplates','goals','receipts','events']) {
+        const byId = new Map();
+        for (const item of (cloudState?.[key] || [])) byId.set(item.id, item);
+        for (const item of (localState?.[key] || [])) byId.set(item.id, item);
+        merged[key] = [...byId.values()];
+      }
+      merged.monthlyPlans = { ...(cloudState?.monthlyPlans || {}), ...(localState?.monthlyPlans || {}) };
+      return merged;
+    }
     let cloudUser = null;
     let familyRef = null;
     let stopFamilyListener = null;
@@ -338,21 +350,38 @@
       setCloudStatus('Conectando ao espaço familiar…','Verificando os dados compartilhados.');
       try {
         const localState = window.getPlannerState ? window.getPlannerState() : {};
+        const hasPendingLocal = !!localStorage.getItem(PENDING_KEY);
         const result = await runTransaction(db, async transaction => {
           const snapshot = await transaction.get(familyRef);
           if (snapshot.exists()) {
-            return { state: snapshot.data().state, created: false };
+            const cloudState = snapshot.data().state || {};
+            if (hasPendingLocal) {
+              const merged = mergeFamilyStates(cloudState, localState);
+              transaction.set(familyRef, { state: merged, updatedAt: Date.now(), updatedBy: user.uid, schemaVersion: 1 });
+              return { state: merged, created: false, mergedPending: true };
+            }
+            return { state: cloudState, created: false, mergedPending: false };
           }
           transaction.set(familyRef, { state: localState, updatedAt: Date.now(), updatedBy: user.uid, schemaVersion: 1 });
-          return { state: localState, created: true };
+          return { state: localState, created: true, mergedPending: hasPendingLocal };
         });
         if (result.state && window.applyPlannerCloudState) window.applyPlannerCloudState(result.state);
+        if (result.mergedPending || result.created) localStorage.removeItem(PENDING_KEY);
         if (stopFamilyListener) stopFamilyListener();
         stopFamilyListener = onSnapshot(familyRef, snapshot => {
           if (!snapshot.exists()) return;
           const data = snapshot.data();
           if (data.state && data.updatedBy !== cloudUser?.uid && window.applyPlannerCloudState) {
-            window.applyPlannerCloudState(data.state);
+            const pending = localStorage.getItem(PENDING_KEY);
+            if (pending) {
+              let localPending = {};
+              try { localPending = JSON.parse(pending); } catch {}
+              const merged = mergeFamilyStates(data.state, localPending);
+              window.applyPlannerCloudState(merged);
+              window.plannerCloud?.queueSave(merged);
+            } else {
+              window.applyPlannerCloudState(data.state);
+            }
           }
           setCloudStatus('☁️ Família sincronizada', navigator.onLine ? 'Alterações compartilhadas em tempo real.' : 'Offline: alterações locais aguardando conexão.');
         }, error => {
@@ -369,9 +398,11 @@
         if (!cloudUser || !familyRef) return;
         clearTimeout(cloudSaveTimer);
         const snapshot = JSON.parse(JSON.stringify(nextState));
+        localStorage.setItem(PENDING_KEY, JSON.stringify(snapshot));
         cloudSaveTimer = setTimeout(async () => {
           try {
             await setDoc(familyRef, { state: snapshot, updatedAt: Date.now(), updatedBy: cloudUser.uid, schemaVersion: 1 });
+            if (localStorage.getItem(PENDING_KEY) === JSON.stringify(snapshot)) localStorage.removeItem(PENDING_KEY);
             setCloudStatus('☁️ Família sincronizada','Alterações salvas e compartilhadas.');
           } catch (error) {
             console.error('Falha ao salvar no Firestore:', error);
