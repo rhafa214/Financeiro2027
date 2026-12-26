@@ -4,14 +4,14 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const localISO = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = localISO();
 
-function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],events:[]}}
+function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],events:[],funds:[]}}
 function seededState(){
   const monthlyPlans={};
   for(let month=1;month<=12;month++){
     const key=`2027-${String(month).padStart(2,"0")}`;
     monthlyPlans[key]=month===1
       ? {amount:8530.06,baseSalary:5985,vacationThird:2545.06,date:"2027-01-08",note:"Entrada prevista para 08/01/2027: salário líquido de R$ 5.985,00 + 1/3 de férias de R$ 2.545,06. Total previsto: R$ 8.530,06. Não inclui renda de afiliados pendente nem valores extras não confirmados."}
-      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); corte de cabelo R$ 60 e autocuidado com barba/bigode até cerca de R$ 100, opcionais. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
+      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); depilação a laser da Ana R$ 120 e dois cortes de cabelo de R$ 60 (R$ 120 no mês). Lazer sem valor fixo por enquanto. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
   }
   return {
     ...blankState(),
@@ -28,18 +28,29 @@ function seededState(){
       {id:"seed-energy",name:"Energia — estimativa baseada em dez/26",amount:227.16,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-water",name:"Água — valor variável",amount:0,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-dog-food",name:"Ração dos cães — previsão R$ 150 a R$ 200",amount:175,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
-      {id:"seed-laser",name:"Depilação a laser — Ana",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0}
+      {id:"seed-laser",name:"Depilação a laser — Ana",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-haircut",name:"Cortes de cabelo — 2 no mês",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0}
     ],
     goals:[
       {id:"seed-goal-car",name:"Kit de comando do Corsa (antes da próxima viagem)",target:1700,saved:0,member:"Família"},
       {id:"seed-goal-nordeste",name:"Viagem do casamento + aniversário do Isaac",target:0,saved:0,member:"Família"},
       {id:"seed-goal-aparecida",name:"Viagem a Aparecida — dezembro",target:0,saved:0,member:"Família"},
       {id:"seed-goal-christmas",name:"Natal 2027 — presentes e confraternização",target:0,saved:0,member:"Família"},
-      {id:"seed-goal-reserve",name:"Reserva para imprevistos",target:0,saved:0,member:"Família"}
+      {id:"seed-goal-reserve",name:"Reserva para imprevistos",target:0,saved:0,member:"Família"},
+      {id:"seed-goal-maria",name:"Presente de aniversário da Maria (fevereiro)",target:0,saved:0,member:"Família",note:"Valor ainda a definir."},
+      {id:"seed-goal-work",name:"Materiais de trabalho — fevereiro",target:0,saved:0,member:"Família",note:"Canetas, giz, piloto para lousa, síntese e recargas. Definir orçamento e repor quando acabar."}
+    ],
+    funds:[
+      {id:"seed-fund-ces-birthday",name:"Aniversário da Cecília",target:300,saved:0,account:"A definir",status:"Aguardando ajuda de terceiros",source:"Ajuda de terceiros",deadline:"2027-01",note:"R$ 300 destinados ao aniversário; não contar como salário nem renda própria."},
+      {id:"seed-fund-fuel-jan",name:"Combustível — janeiro",target:150,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-01",note:"Separar R$ 150 para abastecimento ou deixar reservado para o fim do mês."},
+      {id:"seed-fund-emergency",name:"Reserva de emergência — início",target:10,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-01",note:"Começar pequeno e aumentar quando couber no orçamento."},
+      {id:"seed-fund-nordeste-tickets",name:"Ingressos do casamento — 2 pessoas",target:400,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-04",note:"Estimativa de R$ 300 a R$ 400 pelos dois ingressos. Sugestão inicial: separar R$ 100 em fevereiro, março e abril (R$ 300); completar até R$ 400 se necessário."}
     ],
     events:[
       {id:"seed-cecilia-birthday",title:"Aniversário da Cecília",month:"2027-01",dateLabel:"Janeiro de 2027 · dia a confirmar",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
       {id:"seed-school",title:"Volta às aulas e material escolar",month:"2027-02",dateLabel:"Fevereiro de 2027 · confirmar calendário",details:"Prever material, mochila e despesas de início do ano letivo. Valores ainda não informados.",type:"family"},
+      {id:"seed-maria-birthday",title:"Aniversário da Maria — presente",month:"2027-02",dateLabel:"Fevereiro de 2027 · dia a confirmar",details:"Separar dinheiro para comprar um presente para a afilhada Maria. Valor ainda a definir.",type:"birthday"},
+      {id:"seed-work-materials",title:"Reposição de materiais de trabalho",month:"2027-02",dateLabel:"Fevereiro de 2027 · compras conforme necessidade",details:"Reservar dinheiro para canetas, giz, marcador/piloto para lousa, síntese e recargas. Manter uma pequena reserva para reposição quando os materiais acabarem; orçamento ainda a definir.",type:"family"},
       {id:"seed-isaac-birthday",title:"Aniversário do Isaac",month:"2027-08",dateLabel:"Agosto de 2027 · dia a confirmar",details:"Ideia de combinar a comemoração com a viagem para o casamento de um amigo no Nordeste.",type:"birthday"},
       {id:"seed-wedding-trip",title:"Viagem para casamento no Nordeste",month:"2027-08",dateLabel:"Por volta de 20/08/2027 · data aproximada",details:"Casamento de um amigo em outro estado do Nordeste. Confirmar data, deslocamento e orçamento; considerar combinar com o aniversário do Isaac.",type:"trip",approximate:true},
       {id:"seed-aparecida-trip",title:"Viagem a Aparecida",month:"2027-12",dateLabel:"10 a 12/12/2027",details:"Viagem em família. Considerar o dia 13/12 para retorno/descanso e uma possível parada na praia somente se couber no orçamento.",type:"trip"},
@@ -47,6 +58,25 @@ function seededState(){
     ]
   };
 }
+function applyPlannerDefaults(target){
+  if(!target)return false;
+  let changed=false;
+  const defaults=seededState();
+  for(const key of ["billTemplates","goals","funds","events"]){
+    if(!Array.isArray(target[key]))target[key]=[];
+    const existing=new Set(target[key].map(x=>x.id));
+    for(const item of defaults[key]||[])if(!existing.has(item.id)){target[key].push(JSON.parse(JSON.stringify(item)));changed=true}
+  }
+  if(!target.monthlyPlans)target.monthlyPlans={};
+  for(const [month,plan] of Object.entries(defaults.monthlyPlans||{})){
+    if(!target.monthlyPlans[month]){target.monthlyPlans[month]=JSON.parse(JSON.stringify(plan));changed=true}
+    else if(month!=="2027-01"&&(target.monthlyPlans[month].note||"").includes("corte de cabelo R$ 60")){
+      target.monthlyPlans[month].note=plan.note;changed=true;
+    }
+  }
+  return changed;
+}
+window.applyPlannerDefaults=applyPlannerDefaults;
 function loadState(){
   try{
     const raw=localStorage.getItem(DB_KEY);
@@ -58,10 +88,11 @@ function loadState(){
   }catch{return seededState()}
 }
 let state = loadState();
+applyPlannerDefaults(state);
 let selectedMonth = state.defaultMonth || today.slice(0,7);
 window.getPlannerState=()=>state;
 window.applyPlannerCloudState=(remote)=>{
-  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[]};
+  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[],funds:remote?.funds||[]};applyPlannerDefaults(state);
   selectedMonth=state.defaultMonth||selectedMonth;
   localStorage.setItem(DB_KEY,JSON.stringify(state));
   render();
@@ -131,7 +162,8 @@ function render(){
   const recent=state.movements.slice(0,5);$("#recentList").innerHTML=recent.length?recent.map(m=>movementHTML(m)).join(""):empty("🧾","Nenhuma movimentação ainda","Quando alguém da família registrar algo, aparecerá aqui.");
   const q=$("#movementSearch")?.value||"";const typ=$("#typeFilter")?.value||"todos";const filtered=state.movements.filter(m=>(typ==="todos"||m.type===typ)&&(`${m.description} ${m.category}`).toLowerCase().includes(q.toLowerCase()));$("#movementList").innerHTML=filtered.length?filtered.map(m=>movementHTML(m,true)).join(""):empty("🧾","Nada encontrado","Adicione um lançamento ou ajuste a busca.");
   $("#billList").innerHTML=monthBills.length?monthBills.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).map(b=>{const last=b.kind==="installment"&&b.installmentTotal&&b.installmentTotal-b.installmentNumber<=2;const cls=b.paid?"is-paid":last?"kind-last":`kind-${b.kind||"fixed"}`;const kind=b.kind==="installment"?`Parcela ${b.installmentNumber}/${b.installmentTotal||"?"}`:b.kind==="variable"?"Variável":"Fixa";return `<div class="bill-row ${cls}"><div class="movement-icon">${b.kind==="installment"?"🧾":b.kind==="variable"?"💡":"📅"}</div><div class="movement-main"><strong>${esc(b.name)}</strong><div class="bill-meta"><span class="bill-tag">${kind}</span><span class="bill-status">${b.due?`Vence ${dateBR(b.due)}`:"Vencimento a confirmar"} · ${b.paid?"Pago":"Pendente"}</span></div><small>Registrado por ${esc(b.member||"Você")}${b.recurring?" · Repete todo mês":""}</small></div><strong class="movement-amount">${money(b.amount)}</strong>${b.kind==="variable"?`<button class="text-button" data-edit-bill="${b.id}">Ajustar</button>`:""}<button class="text-button" data-paid="${b.id}">${b.paid?"Desfazer":"Marcar pago"}</button></div>`}).join(""):empty("📅","Nenhuma conta neste mês","Adicione aluguel, energia, internet ou outros compromissos.");
-  $("#goalList").innerHTML=state.goals.length?state.goals.map(g=>{let p=g.target?Math.min(100,g.saved/g.target*100):0;return `<article class="goal-card"><h3>🌱 ${esc(g.name)}</h3><div class="goal-meta"><span>${money(g.saved)} guardados</span><span>${p.toFixed(0)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><div class="goal-meta"><span>Meta: ${money(g.target)}</span><span>Por ${esc(g.member)}</span></div></article>`}).join(""):empty("🌱","Vamos plantar nossos primeiros planos?","Crie uma meta para começar.");
+  $("#fundList").innerHTML=(state.funds||[]).length?state.funds.map(f=>{const p=f.target?Math.min(100,f.saved/f.target*100):0;return `<article class="goal-card"><h3>🏦 ${esc(f.name)}</h3><div class="goal-meta"><span>${money(f.saved)} guardados</span><span>Meta: ${money(f.target)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><div class="goal-meta"><span>${esc(f.account||"Banco a definir")}</span><span>${esc(f.status||"Planejado")}</span></div><small>${esc(f.note||"")}</small><div class="month-actions"><button class="button secondary" data-fund-deposit="${f.id}">＋ Registrar depósito</button><button class="button secondary" data-fund-account="${f.id}">Onde guardei?</button></div></article>`}).join(""):empty("🏦","Nenhuma caixinha planejada","Crie reservas para dar uma função ao dinheiro.");
+   $("#goalList").innerHTML=state.goals.length?state.goals.map(g=>{let p=g.target?Math.min(100,g.saved/g.target*100):0;return `<article class="goal-card"><h3>🌱 ${esc(g.name)}</h3><div class="goal-meta"><span>${money(g.saved)} guardados</span><span>${p.toFixed(0)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><div class="goal-meta"><span>Meta: ${money(g.target)}</span><span>Por ${esc(g.member)}</span></div></article>`}).join(""):empty("🌱","Vamos plantar nossos primeiros planos?","Crie uma meta para começar.");
   $("#receiptList").innerHTML=state.receipts.length?state.receipts.map(r=>`<div class="receipt-row"><div class="movement-icon">🧾</div><div class="movement-main"><strong>${esc(r.name)}</strong><small>${dateBR(r.date)} · ${esc(r.status)}</small></div></div>`).join(""):empty("🛍️","Nenhuma nota adicionada","Suas compras aparecerão aqui.");
   const events=(state.events||[]).slice().sort((a,b)=>(a.month||"").localeCompare(b.month||""));
   $("#agendaList").innerHTML=events.length?events.map(ev=>`<article class="agenda-item"><div class="agenda-date">${esc(ev.dateLabel||ev.month||"A definir")}</div><div><h3>${ev.type==="birthday"?"🎂":ev.type==="trip"?"🧳":"🎄"} ${esc(ev.title)}</h3><p>${esc(ev.details)}</p>${ev.approximate?"<small>Data aproximada — confirmar antes de reservar.</small>":""}</div></article>`).join(""):empty("🗓️","Nenhuma data cadastrada","Adicione os próximos compromissos da família.");
@@ -141,6 +173,7 @@ function empty(icon,title,desc){return `<div class="empty-state"><span>${icon}</
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("#movementSearch").addEventListener("input",render);$("#typeFilter").addEventListener("change",render);
 $("#movementList").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(confirm("Excluir este lançamento?")){state.movements=state.movements.filter(m=>m.id!==b.dataset.delete);saveState();toast("Lançamento excluído.")}});
+$("#fundList").addEventListener("click",e=>{const dep=e.target.closest("[data-fund-deposit]");const acc=e.target.closest("[data-fund-account]");const fund=state.funds.find(x=>x.id===(dep?.dataset.fundDeposit||acc?.dataset.fundAccount));if(!fund)return;if(dep){const value=prompt("Quanto você depositou nesta caixinha?","");if(value===null)return;const amount=Number(value.replace(/\\./g,"").replace(",","."));if(!Number.isFinite(amount)||amount<=0){toast("Digite um valor válido.");return}fund.saved=Number(fund.saved||0)+amount;fund.status="Depósito confirmado por você";saveState();toast("Depósito registrado no planner. O dinheiro ainda precisa ser transferido no banco.");}else{const bank=prompt("Onde você guardou esse dinheiro? Ex.: Nubank, Mercado Pago, conta corrente…",fund.account||"");if(bank===null)return;fund.account=bank.trim()||"A definir";fund.status="Local informado por você";saveState();toast("Local da caixinha atualizado.");}});
 $("#billList").addEventListener("click",e=>{const edit=e.target.closest("[data-edit-bill]");if(edit){const bill=state.bills.find(x=>x.id===edit.dataset.editBill);if(!bill)return;const value=prompt(`Ajustar valor de ${bill.name}:`,String(bill.amount).replace(".",","));if(value===null)return;const amount=Number(value.replace(/\./g,"").replace(",","."));if(!Number.isFinite(amount)||amount<0){toast("Digite um valor válido.");return}bill.amount=amount;saveState();toast("Valor atualizado para este mês.");return}const b=e.target.closest("[data-paid]");if(!b)return;const bill=state.bills.find(x=>x.id===b.dataset.paid);if(bill){bill.paid=!bill.paid;saveState();toast(bill.paid?"Conta marcada como paga!":"Pagamento desfeito.")}});
 $("#billsMonth").addEventListener("change",e=>{if(e.target.value){selectedMonth=e.target.value;saveState()}});
 $("#previousMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number);selectedMonth=new Date(y,m-2,1).toISOString().slice(0,7);saveState()};
