@@ -316,6 +316,11 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const allowedUIDs = new Set(['vevA6XpZouPo4kUfbRaHipWHG2y1','LLrwhONK2HO2jQ05PKX0GiaaeQ73']);
+    const allowedEmails = new Map([
+      ['vevA6XpZouPo4kUfbRaHipWHG2y1','ratotimaoferreira@gmail.com'],
+      ['LLrwhONK2HO2jQ05PKX0GiaaeQ73','naelinoronha@gmail.com']
+    ]);
+    const isAllowedUser = user => isAllowedUser(user) && (user.email || '').toLowerCase() === allowedEmails.get(user.uid);
     // O acesso aos dados continua protegido pelas regras do Firestore por UID. A validação de e-mail no cliente é uma camada adicional de interface.
     const PENDING_KEY = 'planner-familiar-pending-v1';
     function correctJanuaryIncome(plannerState) {
@@ -349,7 +354,7 @@
       document.getElementById('syncDetail').textContent = detail;
     };
     async function connectFamilyCloud(user) {
-      if (!allowedUIDs.has(user.uid)) {
+      if (!isAllowedUser(user)) {
         cloudUser = null; familyRef = null;
         gate.classList.remove('auth-hidden');
         errorBox.textContent = 'Esta conta não está autorizada a acessar o espaço familiar.';
@@ -427,7 +432,7 @@
       }
     };
     let currentAuthUser = null;
-    window.addEventListener('online', () => { if (currentAuthUser && allowedUIDs.has(currentAuthUser.uid)) connectFamilyCloud(currentAuthUser); });
+    window.addEventListener('online', () => { if (isAllowedUser(currentAuthUser)) connectFamilyCloud(currentAuthUser); });
     const googleProvider = new GoogleAuthProvider();
     const gate = document.getElementById('authGate');
     const errorBox = document.getElementById('authError');
@@ -462,9 +467,9 @@
       });
     }
 
-    onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, async user => {
       currentAuthUser = user;
-      gate.classList.toggle('auth-hidden', !!user && allowedUIDs.has(user.uid));
+      gate.classList.toggle('auth-hidden', isAllowedUser(user));
       document.getElementById('accountInfo').textContent = user ? `${user.displayName || user.email} · ${user.email} · UID: ${user.uid}` : 'Nenhuma conta conectada.';
       if (!user) {
         setCloudStatus('Aguardando login','Entre com uma das contas autorizadas.');
@@ -472,7 +477,7 @@
         cloudUser = null; familyRef = null;
         return;
       }
-      if (!allowedUIDs.has(user.uid)) {
+      if (!isAllowedUser(user)) {
         gate.classList.remove('auth-hidden');
         errorBox.textContent = 'Esta conta não está autorizada a acessar o espaço familiar.';
         setCloudStatus('Conta não autorizada','Acesso restrito às duas contas da família.');
