@@ -190,23 +190,23 @@ function buildMonthlyAdvice(plan,monthBills){
   if(next)detail+=" Próximo compromisso na agenda: "+next.title+" ("+(next.dateLabel||monthLabel(next.month))+"). Confira custos ainda não cadastrados.";
   return {headline:"Depois das contas pendentes e das estimativas básicas, há "+fmt(flexible)+" para organizar.",detail,items,tone:"positive"};
 }
-function normalizeMarketName(value){return String(value||"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/\\s+/g," ")}
+function normalizeMarketName(value){return String(value||"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ")}
 function renderMarket(){
   const purchases=(state.marketPurchases||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const list= $("#marketHistory");
   if(list)list.innerHTML=purchases.length?purchases.slice(0,30).map(p=>{
-    const previous=purchases.filter(x=>normalizeMarketName(x.name)===normalizeMarketName(p.name)&&x.id!==p.id&&(x.date||"")<(p.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    const previous=purchases.filter(x=>normalizeMarketName(x.name)===normalizeMarketName(p.name)&&normalizeMarketName(x.brand)===normalizeMarketName(p.brand)&&String(x.unit||"un.")===String(p.unit||"un.")&&x.id!==p.id&&(x.date||"")<(p.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
     const delta=previous?Number(p.unitPrice||0)-Number(previous.unitPrice||0):null;
-    const trend=delta===null?"Sem histórico":Math.abs(delta)<0.005?"Preço estável":delta>0?"Subiu "+money(delta):"Caiu "+money(Math.abs(delta));
+    const pct=previous&&Number(previous.unitPrice)>0?(delta/Number(previous.unitPrice))*100:null;const trend=delta===null?"Sem histórico":Math.abs(delta)<0.005?"Preço estável":delta>0?"Subiu "+money(delta)+(pct!==null?" ("+pct.toFixed(1).replace(".",",")+"%)":""):"Caiu "+money(Math.abs(delta))+(pct!==null?" ("+Math.abs(pct).toFixed(1).replace(".",",")+"%)":"");
     const cls=delta===null?"":Math.abs(delta)<0.005?"positive":delta>0?"negative":"positive";
     return '<div class="market-item"><div class="movement-icon">🛒</div><div class="movement-main"><strong>'+esc(p.name)+'</strong><small>'+dateBR(p.date)+' · '+esc(p.store||"Mercado não informado")+' · '+esc(p.quantity)+" "+esc(p.unit||"un.")+'</small><small class="'+cls+'">'+trend+(previous?" · anterior "+money(previous.unitPrice):"")+'</small></div><strong class="movement-amount">'+money(p.total)+'</strong><button class="text-button" data-market-delete="'+p.id+'">Excluir</button></div>';
   }).join(""):empty("📊","Ainda não há preços registrados","Registre alguns itens das compras para começar a comparar os meses.");
-  const monthTotals={};purchases.forEach(p=>{const m=(p.date||"").slice(0,7);if(m)monthTotals[m]=(monthTotals[m]||0)+Number(p.total||0)});
+  const monthTotals={};purchases.forEach(p=>{const m=(p.date||"").slice(0,7);if(m)monthTotals[m]=(monthTotals[m]||0)+Number(p.total||0)});\n  const currentCats={},previousCats={};const d=new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7))-1,1);d.setMonth(d.getMonth()-1);const previousMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");purchases.forEach(p=>{const m=(p.date||"").slice(0,7),cat=p.category||"Outros";if(m===selectedMonth)currentCats[cat]=(currentCats[cat]||0)+Number(p.total||0);if(m===previousMonth)previousCats[cat]=(previousCats[cat]||0)+Number(p.total||0)});const categoryEl=$("#marketCategoryAnalysis");if(categoryEl){const cats=[...new Set([...Object.keys(currentCats),...Object.keys(previousCats)])];categoryEl.innerHTML=cats.length?cats.sort((a,b)=>(currentCats[b]||0)-(currentCats[a]||0)).map(cat=>{const now=currentCats[cat]||0,before=previousCats[cat]||0;const change=before>0?((now-before)/before*100):null;return '<div class="mini-row"><span>'+esc(cat)+'</span><strong>'+money(now)+' <small class="muted">'+(change===null?"sem base anterior":(change>0?"+":"")+change.toFixed(1).replace(".",",")+"% vs. mês anterior")+"</small></strong></div>'}).join(""):empty("🧮","Sem dados por categoria","Registre produtos e categorias para comparar os gastos do mês.");}
   const monthKeys=Object.keys(monthTotals).sort().reverse().slice(0,4);
   const totals=$("#marketMonthTotals");if(totals)totals.innerHTML=monthKeys.length?monthKeys.map(m=>'<div class="mini-row"><span>'+monthLabel(m)+'</span><strong>'+money(monthTotals[m])+'</strong></div>').join(""):empty("🧺","Sem compras registradas","Os totais aparecerão conforme você adicionar itens.");
   const shop=$("#shoppingItems");
   if(shop)shop.innerHTML=(state.shoppingList||[]).length?state.shoppingList.map(item=>'<div class="market-item"><label class="shopping-check"><input type="checkbox" data-shopping-check="'+item.id+'" '+(item.checked?"checked":"")+'> <span class="'+(item.checked?"shopping-done":"")+'">'+esc(item.name)+'</span></label><small>'+esc(item.quantity||1)+' '+esc(item.unit||"un.")+(item.brand?" · "+esc(item.brand):"")+'</small><button class="text-button" data-shopping-delete="'+item.id+'">Remover</button></div>').join(""):empty("📝","Lista vazia por enquanto","Adicione o que está faltando em casa.");
-  const count=(state.shoppingList||[]).filter(i=>!i.checked).length;const countEl=$("#shoppingCount");if(countEl)countEl.textContent=count+" item(ns) pendente(s)";
+  const count=(state.shoppingList||[]).filter(i=>!i.checked).length;const countEl=$("#shoppingCount");if(countEl)countEl.textContent=count+" item(ns) pendente(s)";\n  const buildBtn=$("#buildShoppingFromHistory");if(buildBtn)buildBtn.disabled=!purchases.length;
 }
 function render(){
   ensureMonthBills(selectedMonth);
@@ -240,13 +240,13 @@ $("#billsMonth").addEventListener("change",e=>{if(e.target.value){selectedMonth=
 $("#previousMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number);selectedMonth=new Date(y,m-2,1).toISOString().slice(0,7);saveState()};
 $("#nextMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number);selectedMonth=new Date(y,m,1).toISOString().slice(0,7);saveState()};
 $("#saveFamily").onclick=()=>{state.familyName=$("#familyNameInput").value.trim()||"Nossa família";state.memberName=$("#memberNameInput").value.trim()||"Você";saveState();toast("Informações da família salvas.")};
-$("#marketPurchaseForm").addEventListener("submit",e=>{
+$("#marketPurchaseForm").elements.date.value=today;\n$("#marketPurchaseForm").addEventListener("submit",e=>{
   e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get("name")||"").trim();const quantity=Number(f.get("quantity")||1);const unitPrice=Number(f.get("unitPrice")||0);
   if(!name||quantity<=0||unitPrice<0){toast("Confira o nome, a quantidade e o preço.");return}
   state.marketPurchases.unshift({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),category:String(f.get("category")||"Outros"),store:String(f.get("store")||"").trim(),date:String(f.get("date")||today),quantity,unit:String(f.get("unit")||"un."),unitPrice,total:quantity*unitPrice,createdAt:new Date().toISOString()});
   e.currentTarget.reset();e.currentTarget.elements.date.value=today;saveState();toast("Item e preço registrados no histórico.");
 });
-$("#shoppingForm").addEventListener("submit",e=>{
+$("#buildShoppingFromHistory").addEventListener("click",()=>{const latest=new Map();(state.marketPurchases||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(p=>{const key=normalizeMarketName(p.name)+"|"+normalizeMarketName(p.brand)+"|"+(p.unit||"un.");if(!latest.has(key))latest.set(key,p)});let added=0;latest.forEach(p=>{const exists=state.shoppingList.some(i=>normalizeMarketName(i.name)===normalizeMarketName(p.name)&&normalizeMarketName(i.brand)===normalizeMarketName(p.brand));if(!exists){state.shoppingList.push({id:crypto.randomUUID(),name:p.name,brand:p.brand||"",quantity:String(p.quantity||1),unit:p.unit||"un.",checked:false});added++}});saveState();toast(added?added+" item(ns) sugerido(s) a partir do histórico. Ajuste a lista!":"A lista já contém os produtos do histórico.");});\n$("#shoppingForm").addEventListener("submit",e=>{
   e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get("name")||"").trim();if(!name)return;
   state.shoppingList.push({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),quantity:String(f.get("quantity")||"1"),unit:String(f.get("unit")||"un."),checked:false});e.currentTarget.reset();saveState();toast("Item adicionado à lista.");
 });
