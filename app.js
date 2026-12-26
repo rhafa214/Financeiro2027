@@ -10,7 +10,7 @@ function seededState(){
   for(let month=1;month<=12;month++){
     const key=`2027-${String(month).padStart(2,"0")}`;
     monthlyPlans[key]=month===1
-      ? {amount:5985,date:"2027-01-08",note:"Prévia líquida de janeiro. O 1/3 de férias foi estimado em R$ 2.400 e alguns quebrados, com pagamento previsto junto em 08/01; mantido à parte porque o valor exato ainda não foi confirmado. Não inclui renda de afiliados pendente nem 13º."}
+      ? {amount:8530.06,baseSalary:5985,vacationThird:2545.06,date:"2027-01-08",note:"Entrada prevista para 08/01/2027: salário líquido de R$ 5.985,00 + 1/3 de férias de R$ 2.545,06. Total previsto: R$ 8.530,06. Não inclui renda de afiliados pendente nem valores extras não confirmados."}
       : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); corte de cabelo R$ 60 e autocuidado com barba/bigode até cerca de R$ 100, opcionais. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
   }
   return {
