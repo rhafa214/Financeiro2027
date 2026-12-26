@@ -11,7 +11,7 @@ function seededState(){
     const key=`2027-${String(month).padStart(2,"0")}`;
     monthlyPlans[key]=month===1
       ? {amount:8530.06,baseSalary:5985,vacationThird:2545.06,date:"2027-01-08",note:"Entrada prevista para 08/01/2027: salário líquido de R$ 5.985,00 + 1/3 de férias de R$ 2.545,06. Total previsto: R$ 8.530,06. Não inclui renda de afiliados pendente nem valores extras não confirmados."}
-      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); depilação a laser da Ana R$ 120 e dois cortes de cabelo de R$ 60 (R$ 120 no mês). Lazer sem valor fixo por enquanto. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
+      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); depilação a laser da Na R$ 120 e dois cortes de cabelo de R$ 60 (R$ 120 no mês). Lazer sem valor fixo por enquanto. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
   }
   return {
     ...blankState(),
@@ -28,7 +28,7 @@ function seededState(){
       {id:"seed-energy",name:"Energia — estimativa baseada em dez/26",amount:227.16,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-water",name:"Água — valor variável",amount:0,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-dog-food",name:"Ração dos cães — previsão R$ 150 a R$ 200",amount:175,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
-      {id:"seed-laser",name:"Depilação a laser — Ana",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-laser",name:"Depilação a laser da Na",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-haircut",name:"Cortes de cabelo — 2 no mês",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0}
     ],
     goals:[
@@ -43,8 +43,7 @@ function seededState(){
     funds:[
       {id:"seed-fund-ces-birthday",name:"Aniversário da Cecília",target:300,saved:0,account:"A definir",status:"Aguardando ajuda de terceiros",source:"Ajuda de terceiros",deadline:"2027-01",note:"R$ 300 destinados ao aniversário; não contar como salário nem renda própria."},
       {id:"seed-fund-fuel-jan",name:"Combustível — janeiro",target:150,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-01",note:"Separar R$ 150 para abastecimento ou deixar reservado para o fim do mês."},
-      {id:"seed-fund-emergency",name:"Reserva de emergência — início",target:10,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-01",note:"Começar pequeno e aumentar quando couber no orçamento."},
-      {id:"seed-fund-nordeste-tickets",name:"Ingressos do casamento — 2 pessoas",target:400,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-04",note:"Estimativa de R$ 300 a R$ 400 pelos dois ingressos. Sugestão inicial: separar R$ 100 em fevereiro, março e abril (R$ 300); completar até R$ 400 se necessário."}
+      {id:"seed-fund-nordeste-tickets",name:"Ingressos do casamento — 2 pessoas",target:400,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-04",note:"Objetivo estimado de R$ 300 a R$ 400 pelos dois ingressos. O valor a separar em cada mês será recomendado conforme o orçamento real, sem parcela mensal fixa."}
     ],
     events:[
       {id:"seed-cecilia-birthday",title:"Aniversário da Cecília",month:"2027-01",dateLabel:"Janeiro de 2027 · dia a confirmar",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
@@ -62,6 +61,12 @@ function applyPlannerDefaults(target){
   if(!target)return false;
   let changed=false;
   const defaults=seededState();
+  // Corrige o nome do compromisso já existente sem criar um segundo lançamento.
+  const laser=target.billTemplates?.find(x=>x.id==="seed-laser");
+  if(laser && laser.name!=="Depilação a laser da Na"){laser.name="Depilação a laser da Na";changed=true}
+  // Remove a antiga caixinha simbólica de R$ 10: a reserva será dimensionada mês a mês.
+  const oldEmergency=(target.funds||[]).find(x=>x.id==="seed-fund-emergency");
+  if(oldEmergency && Number(oldEmergency.saved||0)===0){target.funds=target.funds.filter(x=>x.id!=="seed-fund-emergency");changed=true}
   for(const key of ["billTemplates","goals","funds","events"]){
     if(!Array.isArray(target[key]))target[key]=[];
     const existing=new Set(target[key].map(x=>x.id));
@@ -70,7 +75,7 @@ function applyPlannerDefaults(target){
   if(!target.monthlyPlans)target.monthlyPlans={};
   for(const [month,plan] of Object.entries(defaults.monthlyPlans||{})){
     if(!target.monthlyPlans[month]){target.monthlyPlans[month]=JSON.parse(JSON.stringify(plan));changed=true}
-    else if(month!=="2027-01"&&(target.monthlyPlans[month].note||"").includes("corte de cabelo R$ 60")){
+    else if(month!=="2027-01"&&((target.monthlyPlans[month].note||"").includes("corte de cabelo R$ 60")||(target.monthlyPlans[month].note||"").includes("depilação a laser da Ana"))){
       target.monthlyPlans[month].note=plan.note;changed=true;
     }
   }
