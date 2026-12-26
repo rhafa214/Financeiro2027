@@ -257,7 +257,7 @@
 
     onAuthStateChanged(auth, user => {
       gate.classList.toggle('auth-hidden', !!user);
-      document.getElementById('accountInfo').textContent = user ? `${user.displayName || user.email} · ${user.email}` : 'Nenhuma conta conectada.';
+      document.getElementById('accountInfo').textContent = user ? `${user.displayName || user.email} · ${user.email} · UID: ${user.uid}` : 'Nenhuma conta conectada.';
       document.getElementById('cloudStatus').textContent = user ? 'Autenticação Firebase ativa · Firestore ainda não sincronizado' : 'Aguardando login';
       if (user && user.displayName) {
         const name = user.displayName.split(' ')[0];
