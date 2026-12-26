@@ -227,10 +227,18 @@ function renderMarket(){
   }
   const monthKeys=Object.keys(monthTotals).sort().reverse().slice(0,4);
   const totals=$("#marketMonthTotals");if(totals)totals.innerHTML=monthKeys.length?monthKeys.map(m=>'<div class="mini-row"><span>'+monthLabel(m)+'</span><strong>'+money(monthTotals[m])+'</strong></div>').join(""):empty("🧺","Sem compras registradas","Os totais aparecerão conforme você adicionar itens.");
+  const planMonth=$("#marketPlanMonth")?.value||selectedMonth;
+  const monthItems=(state.shoppingList||[]).filter(i=>(i.month||selectedMonth)===planMonth);
+  const statusLabels={suggested:"✨ Sugestão — revisar",need:"🛒 Precisa comprar",stock:"🏠 Ainda temos",skip:"⏭️ Não precisa",bought:"✅ Comprado"};
   const shop=$("#shoppingItems");
-  if(shop)shop.innerHTML=(state.shoppingList||[]).length?state.shoppingList.map(item=>'<div class="market-item"><label class="shopping-check"><input type="checkbox" data-shopping-check="'+item.id+'" '+(item.checked?"checked":"")+'> <span class="'+(item.checked?"shopping-done":"")+'">'+esc(item.name)+'</span></label><small>'+esc(item.quantity||1)+' '+esc(item.unit||"un.")+(item.brand?" · "+esc(item.brand):"")+'</small><button class="text-button" data-shopping-delete="'+item.id+'">Remover</button></div>').join(""):empty("📝","Lista vazia por enquanto","Adicione o que está faltando em casa.");
-  const count=(state.shoppingList||[]).filter(i=>!i.checked).length;const countEl=$("#shoppingCount");if(countEl)countEl.textContent=count+" item(ns) pendente(s)";
-  const buildBtn=$("#buildShoppingFromHistory");if(buildBtn)buildBtn.disabled=!purchases.length;
+  if(shop)shop.innerHTML=monthItems.length?monthItems.map(item=>{
+    const status=item.status||(item.checked?"bought":"need");
+    return '<div class="market-item shopping-review-item"><div class="movement-main"><strong>'+esc(item.name)+'</strong><small>'+esc(item.quantity||1)+' '+esc(item.unit||"un.")+(item.brand?" · "+esc(item.brand):"")+(item.reason?' · '+esc(item.reason):"")+'</small></div><select class="shopping-status" data-shopping-status="'+item.id+'" aria-label="Situação de '+esc(item.name)+'">'+Object.entries(statusLabels).map(([value,label])=>'<option value="'+value+'" '+(status===value?"selected":"")+'>'+label+'</option>').join("")+'</select><button class="text-button" data-shopping-delete="'+item.id+'">Remover</button></div>';
+  }).join(""):empty("📝","Lista vazia por enquanto","Adicione os produtos que precisam ser avaliados neste mês.");
+  const pending=monthItems.filter(i=>["need","suggested",undefined].includes(i.status)&&!i.checked).length;
+  const countEl=$("#shoppingCount");if(countEl)countEl.textContent=pending+" item(ns) para revisar/comprar · "+monthItems.length+" na lista";
+  const closeEl=$("#marketMonthClose");
+  if(closeEl){const bought=monthItems.filter(i=>i.status==="bought"||(!i.status&&i.checked)).length,need=monthItems.filter(i=>i.status==="need").length,stock=monthItems.filter(i=>i.status==="stock").length,skip=monthItems.filter(i=>i.status==="skip").length;closeEl.textContent=monthItems.length?("Fechamento de "+monthLabel(planMonth)+": "+bought+" comprado(s), "+need+" necessário(s), "+stock+" ainda em estoque e "+skip+" dispensado(s). As compras registradas no histórico alimentam as sugestões do próximo mês."):"Escolha o mês e revise os produtos. No fechamento, suas decisões ajudam a montar a próxima lista.";}
 }
 function render(){
   ensureMonthBills(selectedMonth);
@@ -273,12 +281,34 @@ $("#marketPurchaseForm").addEventListener("submit",e=>{
   state.marketPurchases.unshift({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),category:String(f.get("category")||"Outros"),store:String(f.get("store")||"").trim(),date:String(f.get("date")||today),quantity,unit:String(f.get("unit")||"un."),unitPrice,total:quantity*unitPrice,createdAt:new Date().toISOString()});
   e.currentTarget.reset();e.currentTarget.elements.date.value=today;saveState();toast("Item e preço registrados no histórico.");
 });
-$("#buildShoppingFromHistory").addEventListener("click",()=>{const latest=new Map();(state.marketPurchases||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(p=>{const key=normalizeMarketName(p.name)+"|"+normalizeMarketName(p.brand)+"|"+(p.unit||"un.");if(!latest.has(key))latest.set(key,p)});let added=0;latest.forEach(p=>{const exists=state.shoppingList.some(i=>normalizeMarketName(i.name)===normalizeMarketName(p.name)&&normalizeMarketName(i.brand)===normalizeMarketName(p.brand));if(!exists){state.shoppingList.push({id:crypto.randomUUID(),name:p.name,brand:p.brand||"",quantity:String(p.quantity||1),unit:p.unit||"un.",checked:false});added++}});saveState();toast(added?added+" item(ns) sugerido(s) a partir do histórico. Ajuste a lista!":"A lista já contém os produtos do histórico.");});
+$("#marketPlanMonth").value=selectedMonth;
+$("#marketPlanMonth").addEventListener("change",renderMarket);
+$("#buildShoppingFromHistory").addEventListener("click",()=>{
+  const sourceMonth=$("#marketPlanMonth").value||selectedMonth;
+  const [y,m]=sourceMonth.split("-").map(Number),dt=new Date(y,m,1),targetMonth=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+  const candidates=new Map();
+  (state.shoppingList||[]).filter(i=>(i.month||selectedMonth)===sourceMonth).forEach(i=>{
+    const status=i.status||(i.checked?"bought":"need");
+    if(!["need","bought"].includes(status))return;
+    const key=normalizeMarketName(i.name)+"|"+normalizeMarketName(i.brand)+"|"+(i.unit||"un.");
+    candidates.set(key,{name:i.name,brand:i.brand||"",quantity:String(i.quantity||1),unit:i.unit||"un.",reason:status==="need"?"Marcado como necessário em "+monthLabel(sourceMonth):"Comprado durante "+monthLabel(sourceMonth)});
+  });
+  (state.marketPurchases||[]).filter(p=>(p.date||"").startsWith(sourceMonth)).forEach(p=>{
+    const key=normalizeMarketName(p.name)+"|"+normalizeMarketName(p.brand)+"|"+(p.unit||"un.");
+    if(!candidates.has(key))candidates.set(key,{name:p.name,brand:p.brand||"",quantity:String(p.quantity||1),unit:p.unit||"un.",reason:"Aparece nas compras de "+monthLabel(sourceMonth)+" — confirme se precisa repor"});
+  });
+  let added=0;
+  candidates.forEach((item,key)=>{
+    const exists=state.shoppingList.some(i=>(i.month||selectedMonth)===targetMonth&&(normalizeMarketName(i.name)+"|"+normalizeMarketName(i.brand)+"|"+(i.unit||"un."))===key);
+    if(!exists){state.shoppingList.push({id:crypto.randomUUID(),...item,month:targetMonth,status:"suggested",checked:false});added++}
+  });
+  $("#marketPlanMonth").value=targetMonth;saveState();toast(added?added+" sugestão(ões) para "+monthLabel(targetMonth)+". Revise antes de confirmar!":"Não há novas sugestões para o próximo mês.");
+});
 $("#shoppingForm").addEventListener("submit",e=>{
   e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get("name")||"").trim();if(!name)return;
-  state.shoppingList.push({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),quantity:String(f.get("quantity")||"1"),unit:String(f.get("unit")||"un."),checked:false});e.currentTarget.reset();saveState();toast("Item adicionado à lista.");
+  state.shoppingList.push({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),quantity:String(f.get("quantity")||"1"),unit:String(f.get("unit")||"un."),month:$("#marketPlanMonth").value||selectedMonth,status:"need",checked:false});e.currentTarget.reset();saveState();toast("Item adicionado à lista do mês.");
 });
-$("#shoppingItems").addEventListener("change",e=>{const input=e.target.closest("[data-shopping-check]");if(!input)return;const item=state.shoppingList.find(x=>x.id===input.dataset.shoppingCheck);if(item){item.checked=input.checked;saveState()}});
+$("#shoppingItems").addEventListener("change",e=>{const input=e.target.closest("[data-shopping-status]");if(!input)return;const item=state.shoppingList.find(x=>x.id===input.dataset.shoppingStatus);if(item){item.status=input.value;item.checked=input.value==="bought";saveState()}});
 $("#shoppingItems").addEventListener("click",e=>{const b=e.target.closest("[data-shopping-delete]");if(!b)return;state.shoppingList=state.shoppingList.filter(x=>x.id!==b.dataset.shoppingDelete);saveState();toast("Item removido da lista.")});
 $("#marketHistory").addEventListener("click",e=>{const b=e.target.closest("[data-market-delete]");if(!b)return;if(!confirm("Excluir este registro de preço?"))return;state.marketPurchases=state.marketPurchases.filter(x=>x.id!==b.dataset.marketDelete);saveState();toast("Registro excluído.")});
 $("#receiptFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;state.receipts.unshift({id:crypto.randomUUID(),name:file.name,date:today,status:"Aguardando leitura por IA",size:file.size});saveState();$("#receiptStatus").textContent=`${file.name} foi adicionado à fila local. A leitura automática ainda será conectada; por enquanto, registre os itens manualmente abaixo.`;toast("Nota adicionada à fila local.")});
