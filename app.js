@@ -11,7 +11,7 @@ function seededState(){
     const key=`2027-${String(month).padStart(2,"0")}`;
     monthlyPlans[key]=month===1
       ? {amount:5985,date:"2027-01-08",note:"Prévia líquida de janeiro. O 1/3 de férias foi estimado em R$ 2.400 e alguns quebrados, com pagamento previsto junto em 08/01; mantido à parte porque o valor exato ainda não foi confirmado. Não inclui renda de afiliados pendente nem 13º."}
-      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável; internet R$ 99 até dia 15 (R$ 130 após)."};
+      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); corte de cabelo R$ 60 e autocuidado com barba/bigode até cerca de R$ 100, opcionais. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
   }
   return {
     ...blankState(),
@@ -39,6 +39,7 @@ function seededState(){
     ],
     events:[
       {id:"seed-cecilia-birthday",title:"Aniversário da Cecília",month:"2027-01",dateLabel:"Janeiro de 2027 · dia a confirmar",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
+      {id:"seed-school",title:"Volta às aulas e material escolar",month:"2027-02",dateLabel:"Fevereiro de 2027 · confirmar calendário",details:"Prever material, mochila e despesas de início do ano letivo. Valores ainda não informados.",type:"family"},
       {id:"seed-isaac-birthday",title:"Aniversário do Isaac",month:"2027-08",dateLabel:"Agosto de 2027 · dia a confirmar",details:"Ideia de combinar a comemoração com a viagem para o casamento de um amigo no Nordeste.",type:"birthday"},
       {id:"seed-wedding-trip",title:"Viagem para casamento no Nordeste",month:"2027-08",dateLabel:"Por volta de 20/08/2027 · data aproximada",details:"Casamento de um amigo em outro estado do Nordeste. Confirmar data, deslocamento e orçamento; considerar combinar com o aniversário do Isaac.",type:"trip",approximate:true},
       {id:"seed-aparecida-trip",title:"Viagem a Aparecida",month:"2027-12",dateLabel:"10 a 12/12/2027",details:"Viagem em família. Considerar o dia 13/12 para retorno/descanso e uma possível parada na praia somente se couber no orçamento.",type:"trip"},
