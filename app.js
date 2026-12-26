@@ -156,6 +156,36 @@ function ensureMonthBills(month){
     state.bills.push({id,templateId:t.id,name:t.name,amount:t.amount,member:t.member,kind:t.kind,month,due:day?`${month}-${String(day).padStart(2,"0")}`:null,paid:false,installmentNumber:t.kind==="installment"?t.installmentCurrent+diff:null,installmentTotal:t.installmentTotal||null,recurring:true});
   });
 }
+function buildMonthlyAdvice(plan,monthBills){
+  const income=Number(plan?.amount||0);
+  const pendingBills=monthBills.filter(b=>!b.paid).reduce((s,b)=>s+Number(b.amount||0),0);
+  const paidBills=monthBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount||0),0);
+  const groceryBudget=Number(plan?.groceryBudget??1600), fuelBudget=Number(plan?.fuelBudget??175);
+  const flexible=income-pendingBills-groceryBudget-fuelBudget;
+  const fmt=money;
+  if(!income)return {headline:"Ainda falta informar a renda prevista.",detail:"Cadastre o salário deste mês para calcular quanto pode ser destinado aos objetivos.",items:[],tone:"neutral"};
+  if(flexible<=0){
+    const detail=flexible<0?"As contas pendentes e as estimativas básicas ultrapassam a renda prevista em "+fmt(Math.abs(flexible))+". Não recomendamos depósitos em metas agora.":"A renda prevista está comprometida com contas, mercado e combustível. Melhor não forçar depósitos nas caixinhas."; 
+    return {headline:"Neste mês, a prioridade é proteger o essencial.",detail,items:[{label:"Contas ainda pendentes",value:fmt(pendingBills)},{label:"Mercado estimado",value:fmt(groceryBudget)},{label:"Combustível estimado",value:fmt(fuelBudget)}],tone:"caution"};
+  }
+  const keepFree=flexible*0.60, distributable=flexible-keepFree;
+  const goals=(state.goals||[]).filter(g=>Number(g.target||0)>Number(g.saved||0));
+  const priorities=[];
+  const add=(pattern,label,weight)=>{const g=goals.find(x=>pattern.test(x.name||""));if(g)priorities.push({label,weight});};
+  add(/reserva|emerg.ncia|imprevisto/i,"Reserva de emergência",0.40);
+  add(/cors|comando/i,"Kit de comando do Corsa",selectedMonth<"2027-04"?0.35:0.20);
+  add(/nordeste|casamento/i,"Viagem do casamento",selectedMonth<"2027-06"?0.25:0.30);
+  add(/natal/i,"Natal",0.10);
+  if(!priorities.length)priorities.push({label:"Manter como saldo livre",weight:1});
+  const totalWeight=priorities.reduce((s,x)=>s+x.weight,0);
+  const items=[{label:"Manter livre como proteção do mês",value:fmt(keepFree)}];
+  priorities.forEach(p=>{const amount=distributable*p.weight/totalWeight;if(amount>=1)items.push({label:p.label,value:fmt(amount),note:"Sugestão flexível, não é depósito obrigatório."})});
+  const next=(state.events||[]).filter(e=>e.month&&e.month>=selectedMonth).sort((a,b)=>a.month.localeCompare(b.month))[0];
+  let detail="A proposta preserva 60% do valor restante como folga e considera até 40% para objetivos. Assim, não comprometemos todo o dinheiro que precisa durar até o próximo salário.";
+  if(paidBills)detail+=" "+fmt(paidBills)+" em contas já estão marcadas como pagas."; 
+  if(next)detail+=" Próximo compromisso na agenda: "+next.title+" ("+(next.dateLabel||monthLabel(next.month))+"). Confira custos ainda não cadastrados.";
+  return {headline:"Depois das contas pendentes e das estimativas básicas, há "+fmt(flexible)+" para organizar.",detail,items,tone:"positive"};
+}
 function render(){
   ensureMonthBills(selectedMonth);
   const ms=state.movements.filter(m=>m.date?.startsWith(selectedMonth));const income=ms.filter(m=>m.type==="receita").reduce((a,m)=>a+m.amount,0);const expense=ms.filter(m=>m.type==="despesa").reduce((a,m)=>a+m.amount,0);
@@ -163,6 +193,9 @@ function render(){
   $("#familyNameSide").textContent=$("#familyNameCard").textContent=state.familyName;$("#familyNameInput").value=state.familyName;$("#memberNameInput").value=state.memberName;$("#currentMember").textContent=state.memberName;$("#movementMember").value=$("#billMember").value=$("#goalMember").value=state.memberName;
   const plan=state.monthlyPlans[selectedMonth]||{};const monthBills=state.bills.filter(b=>(b.month||b.due?.slice(0,7))===selectedMonth);const total=monthBills.reduce((a,b)=>a+b.amount,0),paid=monthBills.filter(b=>b.paid).reduce((a,b)=>a+b.amount,0),pending=total-paid;const projected=Number(plan.amount||0)-total;const pct=plan.amount?Math.min(100,total/plan.amount*100):0;
   $("#planMonthTitle").textContent=`Planejamento de ${monthLabel(selectedMonth)}`;$("#plannedIncomeValue").textContent=money(plan.amount||0);$("#plannedIncomeDate").textContent=plan.received?`✅ Recebido${plan.date?` em ${dateBR(plan.date)}`:""}`:plan.date?`Previsto para ${dateBR(plan.date)}`:"Data de recebimento não definida";$("#planIncomeNote").textContent=plan.note||"";$("#markIncomeReceived").textContent=plan.received?"↶ Voltar para previsto":"✓ Marcar recebido";$("#projectedRemainder").textContent=money(projected);$("#plannedBillsValue").textContent=money(total);$("#planBillsCaption").textContent=monthBills.length?`${monthBills.length} compromisso(s) previsto(s)`:"Cadastre suas contas para calcular";$("#commitmentBar").style.width=`${pct}%`;$("#commitmentCaption").textContent=plan.amount?`${pct.toFixed(0)}% do salário previsto já está comprometido.`:"Adicione o salário previsto para acompanhar o comprometimento.";
+  const advice=buildMonthlyAdvice(plan,monthBills);
+  $("#adviceSubtitle").textContent="Análise de "+monthLabel(selectedMonth);
+  $("#adviceContent").innerHTML='<div class="advice-summary '+advice.tone+'"><strong>'+esc(advice.headline)+'</strong><p>'+esc(advice.detail)+'</p></div>'+(advice.items.length?'<div class="advice-items">'+advice.items.map(item=>'<div class="advice-item"><span>'+esc(item.label)+'</span><strong>'+esc(item.value)+'</strong>'+(item.note?'<small>'+esc(item.note)+'</small>':"")+"</div>").join("")+"</div>":"");
   $("#billsMonth").value=selectedMonth;$("#monthBillsTotal").textContent=money(total);$("#monthBillsPaid").textContent=money(paid);$("#monthBillsPending").textContent=money(pending);
   const recent=state.movements.slice(0,5);$("#recentList").innerHTML=recent.length?recent.map(m=>movementHTML(m)).join(""):empty("🧾","Nenhuma movimentação ainda","Quando alguém da família registrar algo, aparecerá aqui.");
   const q=$("#movementSearch")?.value||"";const typ=$("#typeFilter")?.value||"todos";const filtered=state.movements.filter(m=>(typ==="todos"||m.type===typ)&&(`${m.description} ${m.category}`).toLowerCase().includes(q.toLowerCase()));$("#movementList").innerHTML=filtered.length?filtered.map(m=>movementHTML(m,true)).join(""):empty("🧾","Nada encontrado","Adicione um lançamento ou ajuste a busca.");
