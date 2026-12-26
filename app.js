@@ -91,7 +91,7 @@ function openMobileMenu(){
 }
 // O botão possui acionamento inline para evitar dependência deste listener.
 if(mobileMenuBackdrop) mobileMenuBackdrop.addEventListener("click",closeMobileMenu);
-$( ".sidebar .nav-item[data-view]" ).forEach(b=>b.addEventListener("click",closeMobileMenu));
+$(".sidebar .nav-item[data-view]").forEach(b=>b.addEventListener("click",closeMobileMenu));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 window.addEventListener("resize",()=>{if(window.innerWidth>680)closeMobileMenu()});
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
