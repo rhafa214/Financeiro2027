@@ -1,4 +1,4 @@
-const CACHE="planner-familiar-shell-v19";
+const CACHE="planner-familiar-shell-v20";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest"];
 
 self.addEventListener("install",event=>{
