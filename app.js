@@ -82,7 +82,7 @@ function loadState(){
     const raw=localStorage.getItem(DB_KEY);
     if(!raw)return seededState();
     const saved=JSON.parse(raw)||{};
-    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.receipts||[]).length||(saved.events||[]).length;
+    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.funds||[]).length||(saved.receipts||[]).length||(saved.events||[]).length;
     if(!hasContent)return {...seededState(),familyName:saved.familyName||"Nossa família",memberName:saved.memberName||"Você"};
     return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{},events:saved.events||[]};
   }catch{return seededState()}
