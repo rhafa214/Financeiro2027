@@ -358,7 +358,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
     import { getFirestore, doc, runTransaction, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
     import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
@@ -524,9 +524,35 @@
       errorBox.textContent='';
       try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); } catch(e) { showError(e); }
     });
-    document.getElementById('googleSignIn').addEventListener('click', async () => {
-      errorBox.textContent='';
-      try { await signInWithPopup(auth, googleProvider); } catch(e) { showError(e); }
+    const googleButton = document.getElementById('googleSignIn');
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    googleButton.addEventListener('click', async () => {
+      errorBox.textContent = '';
+      googleButton.disabled = true;
+      googleButton.textContent = 'Conectando ao Google…';
+      try {
+        if (isMobileBrowser) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        await signInWithPopup(auth, googleProvider);
+      } catch (e) {
+        showError(e);
+        googleButton.disabled = false;
+        googleButton.textContent = 'Continuar com Google';
+      }
+    });
+    getRedirectResult(auth).then(result => {
+      if (result?.user) {
+        errorBox.textContent = '';
+        googleButton.textContent = 'Login concluído…';
+      }
+    }).catch(error => {
+      showError(error);
+      googleButton.disabled = false;
+      googleButton.textContent = 'Continuar com Google';
     });
     // O botão de sair é opcional nesta tela. Não deixe sua ausência
     // interromper a inicialização do observador de autenticação.
