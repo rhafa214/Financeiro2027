@@ -203,7 +203,25 @@ function renderMarket(){
     return '<div class="market-item"><div class="movement-icon">🛒</div><div class="movement-main"><strong>'+esc(p.name)+'</strong><small>'+dateBR(p.date)+' · '+esc(p.store||"Mercado não informado")+' · '+esc(p.quantity)+" "+esc(p.unit||"un.")+'</small><small class="'+cls+'">'+trend+(previous?" · anterior "+money(previous.unitPrice):"")+'</small></div><strong class="movement-amount">'+money(p.total)+'</strong><button class="text-button" data-market-delete="'+p.id+'">Excluir</button></div>';
   }).join(""):empty("📊","Ainda não há preços registrados","Registre alguns itens das compras para começar a comparar os meses.");
   const monthTotals={};purchases.forEach(p=>{const m=(p.date||"").slice(0,7);if(m)monthTotals[m]=(monthTotals[m]||0)+Number(p.total||0)});;
-  const currentCats={},previousCats={};const d=new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7))-1,1);d.setMonth(d.getMonth()-1);const previousMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");purchases.forEach(p=>{const m=(p.date||"").slice(0,7),cat=p.category||"Outros";if(m===selectedMonth)currentCats[cat]=(currentCats[cat]||0)+Number(p.total||0);if(m===previousMonth)previousCats[cat]=(previousCats[cat]||0)+Number(p.total||0)});const categoryEl=$("#marketCategoryAnalysis");if(categoryEl){const cats=[...new Set([...Object.keys(currentCats),...Object.keys(previousCats)])];categoryEl.innerHTML=cats.length?cats.sort((a,b)=>(currentCats[b]||0)-(currentCats[a]||0)).map(cat=>{const now=currentCats[cat]||0,before=previousCats[cat]||0;const change=before>0?((now-before)/before*100):null;return '<div class="mini-row"><span>'+esc(cat)+'</span><strong>'+money(now)+' <small class="muted">'+(change===null?"sem base anterior":(change>0?"+":"")+change.toFixed(1).replace(".",",")+"% vs. mês anterior")+"</small></strong></div>'}).join(""):empty("🧮","Sem dados por categoria","Registre produtos e categorias para comparar os gastos do mês.");}
+  const currentCats={},previousCats={};
+  const d=new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7))-1,1);
+  d.setMonth(d.getMonth()-1);
+  const previousMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  purchases.forEach(p=>{
+    const m=(p.date||"").slice(0,7),cat=p.category||"Outros";
+    if(m===selectedMonth)currentCats[cat]=(currentCats[cat]||0)+Number(p.total||0);
+    if(m===previousMonth)previousCats[cat]=(previousCats[cat]||0)+Number(p.total||0);
+  });
+  const categoryEl=$("#marketCategoryAnalysis");
+  if(categoryEl){
+    const cats=[...new Set([...Object.keys(currentCats),...Object.keys(previousCats)])];
+    categoryEl.innerHTML=cats.length?cats.sort((a,b)=>(currentCats[b]||0)-(currentCats[a]||0)).map(cat=>{
+      const now=currentCats[cat]||0,before=previousCats[cat]||0;
+      const change=before>0?((now-before)/before*100):null;
+      const changeLabel=change===null?"sem base anterior":(change>0?"+":"")+change.toFixed(1).replace(".",",")+"% vs. mês anterior";
+      return '<div class="mini-row"><span>'+esc(cat)+'</span><strong>'+money(now)+' <small class="muted">'+changeLabel+'</small></strong></div>';
+    }).join(""):empty("🧮","Sem dados por categoria","Registre produtos e categorias para comparar os gastos do mês.");
+  }
   const monthKeys=Object.keys(monthTotals).sort().reverse().slice(0,4);
   const totals=$("#marketMonthTotals");if(totals)totals.innerHTML=monthKeys.length?monthKeys.map(m=>'<div class="mini-row"><span>'+monthLabel(m)+'</span><strong>'+money(monthTotals[m])+'</strong></div>').join(""):empty("🧺","Sem compras registradas","Os totais aparecerão conforme você adicionar itens.");
   const shop=$("#shoppingItems");
