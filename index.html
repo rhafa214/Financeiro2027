@@ -246,9 +246,15 @@
       errorBox.textContent='';
       try { await signInWithPopup(auth, googleProvider); } catch(e) { showError(e); }
     });
-    document.getElementById('signOutButton').addEventListener('click', async () => {
-      try { await signOut(auth); } catch(e) { showError(e); }
-    });
+    // O botão de sair é opcional nesta tela. Não deixe sua ausência
+    // interromper a inicialização do observador de autenticação.
+    const signOutButton = document.getElementById('signOutButton');
+    if (signOutButton) {
+      signOutButton.addEventListener('click', async () => {
+        try { await signOut(auth); } catch(e) { showError(e); }
+      });
+    }
+
     onAuthStateChanged(auth, user => {
       gate.classList.toggle('auth-hidden', !!user);
       document.getElementById('accountInfo').textContent = user ? `${user.displayName || user.email} · ${user.email}` : 'Nenhuma conta conectada.';
