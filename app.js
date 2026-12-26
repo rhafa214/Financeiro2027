@@ -68,6 +68,7 @@ window.applyPlannerCloudState=(remote)=>{
 };
 function saveState(){
   localStorage.setItem(DB_KEY,JSON.stringify(state));
+  localStorage.setItem("planner-familiar-pending-v1",JSON.stringify(state));
   render();
   if(window.plannerCloud?.queueSave)window.plannerCloud.queueSave(state);
   $("#syncText").textContent="Salvo neste dispositivo";
