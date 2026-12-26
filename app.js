@@ -4,7 +4,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const localISO = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = localISO();
 
-function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],marketPurchases:[],shoppingList:[],events:[],funds:[]}}
+function blankState(){return {chatMessages:[],familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],marketPurchases:[],shoppingList:[],events:[],funds:[]}}
 function seededState(){
   const monthlyPlans={};
   for(let month=1;month<=12;month++){
@@ -311,11 +311,63 @@ $("#shoppingForm").addEventListener("submit",e=>{
 $("#shoppingItems").addEventListener("change",e=>{const input=e.target.closest("[data-shopping-status]");if(!input)return;const item=state.shoppingList.find(x=>x.id===input.dataset.shoppingStatus);if(item){item.status=input.value;item.checked=input.value==="bought";saveState()}});
 $("#shoppingItems").addEventListener("click",e=>{const b=e.target.closest("[data-shopping-delete]");if(!b)return;state.shoppingList=state.shoppingList.filter(x=>x.id!==b.dataset.shoppingDelete);saveState();toast("Item removido da lista.")});
 $("#marketHistory").addEventListener("click",e=>{const b=e.target.closest("[data-market-delete]");if(!b)return;if(!confirm("Excluir este registro de preço?"))return;state.marketPurchases=state.marketPurchases.filter(x=>x.id!==b.dataset.marketDelete);saveState();toast("Registro excluído.")});
-$("#receiptFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;state.receipts.unshift({id:crypto.randomUUID(),name:file.name,date:today,status:"Aguardando leitura por IA",size:file.size});saveState();$("#receiptStatus").textContent=`${file.name} foi adicionado à fila local. A leitura automática ainda será conectada; por enquanto, registre os itens manualmente abaixo.`;toast("Nota adicionada à fila local.")});
+
+function saveScannedReceipt(url){
+  let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Cole um endereço válido do QR Code da nota.")};
+  if(parsed.protocol!=="https:"||!/(fazenda|sefaz|nfce|nfe)/i.test(parsed.hostname))throw new Error("Por segurança, use o endereço HTTPS oficial que aparece no QR Code da NFC-e.");
+  const params=parsed.searchParams.get("p")||"",key=(params.match(/\d{44}/)||[])[0]||(url.match(/\d{44}/)||[])[0]||"";
+  const receipt={id:crypto.randomUUID(),name:"NFC-e "+(key||"identificada"),date:today,status:"QR Code identificado — consulta oficial pendente",qrUrl:parsed.href,accessKey:key,store:"",source:"qrcode",createdAt:new Date().toISOString()};
+  state.receipts.unshift(receipt);saveState();
+  $("#receiptStatus").textContent=key?"QR Code lido. Chave de acesso identificada. Abra a consulta oficial para conferir os itens.":"QR Code lido. Abra a consulta oficial para conferir os itens.";
+  $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<strong>Nota identificada</strong><p>'+esc(receipt.name)+' · '+(key?"Chave: "+esc(key):"Chave não localizada no formato esperado")+'</p><a class="button secondary" href="'+esc(parsed.href)+'" target="_blank" rel="noopener">Abrir consulta oficial da SEFAZ ↗</a><p class="muted small">A consulta pública pode exibir o DANFE completo. A importação automática dos itens depende de acesso estruturado à consulta, que varia por UF e pode ter proteção contra robôs.</p>';
+  toast("QR Code identificado.");
+}
+$("#receiptQrForm").addEventListener("submit",e=>{e.preventDefault();try{saveScannedReceipt($("#receiptQrText").value)}catch(err){toast(err.message)}});
+$("#receiptQrImage").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(!("BarcodeDetector" in window))throw new Error("Este navegador não oferece leitura de QR Code pela câmera/arquivo. Use a opção de colar o endereço do QR Code abaixo.");
+  const detector=new BarcodeDetector({formats:["qr_code"]}),bitmap=await createImageBitmap(file),codes=await detector.detect(bitmap);bitmap.close();
+  if(!codes.length)throw new Error("Não encontrei um QR Code nessa imagem. Tente uma foto mais nítida e aproximada.");
+  $("#receiptQrText").value=codes[0].rawValue;saveScannedReceipt(codes[0].rawValue);
+ }catch(err){$("#receiptStatus").textContent=err.message||"Não foi possível ler a imagem."}
+ e.target.value="";
+});
+$("#receiptFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;state.receipts.unshift({id:crypto.randomUUID(),name:file.name,date:today,status:"Arquivo selecionado — leitura ainda não processada",size:file.size,source:"file"});saveState();$("#receiptStatus").textContent="Arquivo selecionado. A leitura de foto/PDF ainda precisa do processamento de imagem; nada foi importado automaticamente.";toast("Arquivo adicionado à fila.");});
 $("#exportData").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-planner-familiar.json";a.click();URL.revokeObjectURL(a.href);toast("Backup exportado.")};
 $("#importData").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.movements)||!Array.isArray(data.bills)||!Array.isArray(data.goals))throw Error();if(!confirm("Importar este backup e substituir os dados atuais deste navegador?"))return;state={...blankState(),...data};saveState();toast("Backup importado.")}catch{toast("Não foi possível importar. Verifique o arquivo.")}e.target.value=""});
 $("#clearData").onclick=()=>{if(!confirm("Isso apagará os dados salvos neste navegador. Exporte um backup antes. Continuar?"))return;state=blankState();saveState();toast("Dados locais apagados.")};
-$("#chatForm").addEventListener("submit",e=>e.preventDefault());
+
+function plannerAIContext(){
+  const month=selectedMonth,plan=state.monthlyPlans[month]||{},bills=state.bills.filter(b=>(b.month||b.due?.slice(0,7))===month);
+  const movements=state.movements.filter(m=>m.date?.startsWith(month));
+  const purchases=state.marketPurchases.filter(p=>p.date?.startsWith(month));
+  return {month,income:plan.amount||0,bills:bills.map(b=>({name:b.name,amount:b.amount,paid:b.paid,due:b.due})),movements:movements.slice(-80),marketPurchases:purchases.slice(-100),goals:state.goals,funds:state.funds,shoppingList:state.shoppingList.filter(i=>(i.month||selectedMonth)===month),events:state.events.filter(e=>e.month===month)};
+}
+function appendChat(role,content){
+  state.chatMessages=state.chatMessages||[];
+  state.chatMessages.push({id:crypto.randomUUID(),role,content,at:new Date().toISOString()});
+  state.chatMessages=state.chatMessages.slice(-30);saveState();renderChat();
+}
+function renderChat(){
+  const el=$("#chatMessages");if(!el)return;
+  const msgs=state.chatMessages||[];
+  el.innerHTML=msgs.map(m=>'<div class="chat-message '+(m.role==="user"?"user":"assistant")+'"><span class="chat-avatar">'+(m.role==="user"?"👤":"✧")+'</span><div><strong>'+(m.role==="user"?"Você":"Assistente financeiro")+'</strong><p>'+esc(m.content).replace(/\n/g,"<br>")+'</p></div></div>').join("");
+  el.scrollTop=el.scrollHeight;
+}
+$("#chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();const input=$("#chatInput"),send=e.currentTarget.querySelector("button"),message=input.value.trim();
+  if(!message)return;
+  appendChat("user",message);input.value="";send.disabled=true;send.textContent="Pensando…";
+  try{
+    if(!window.askFinanceAI)throw new Error("A IA ainda não está habilitada no Firebase. Ative Firebase AI Logic no console e recarregue o planner.");
+    const answer=await window.askFinanceAI(message,plannerAIContext(),(state.chatMessages||[]).slice(-8));
+    appendChat("assistant",answer);
+  }catch(err){appendChat("assistant","Não consegui responder agora: "+(err.message||"verifique sua conexão e a configuração da IA."));}
+  finally{send.disabled=false;send.textContent="Enviar";}
+});
+$(".chat-suggestions")?.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#chatInput").value=b.textContent;$("#chatForm").requestSubmit()});
+renderChat();
 function updateGreeting(){const h=new Date().getHours();$("#pageTitle").textContent=(h>=5&&h<12?"Bom dia":h>=12&&h<18?"Boa tarde":"Boa noite")+"! ☀️"}
 updateGreeting();setInterval(()=>{if($("#view-inicio").classList.contains("active"))updateGreeting()},60000);
 $("#todayLabel").textContent=new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date()).toUpperCase();
