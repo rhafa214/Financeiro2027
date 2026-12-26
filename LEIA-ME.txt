@@ -1,0 +1,45 @@
+PLANNER FINANCEIRO FAMILIAR — PRIMEIRA BASE
+
+O que já funciona:
+- Interface responsiva para computador e celular.
+- Navegação entre módulos.
+- Cadastro local de receitas e despesas.
+- Resumo financeiro mensal calculado no navegador.
+- Cadastro local de contas e metas.
+- Fila local de arquivos de notas fiscais (ainda sem OCR/IA).
+- Identificação do membro que fez cada registro.
+- Exportação e importação de backup JSON.
+- Estrutura PWA e cache básico para abrir a interface offline.
+
+IMPORTANTE — O QUE AINDA NÃO ESTÁ CONECTADO:
+- Login real e convites de membros da família.
+- Banco de dados na nuvem e sincronização entre dispositivos.
+- Resolução de conflitos de edição entre dispositivos.
+- Gemini/IA e leitura automática de notas fiscais.
+- Agenda e notificações.
+
+Nesta primeira entrega, os dados ficam apenas no navegador/dispositivo em que foram cadastrados. Não use ainda como única cópia dos dados financeiros reais. Faça backups em Configurações.
+
+Como testar:
+1. Extraia o ZIP.
+2. Para testar offline/PWA, publique os arquivos em um servidor HTTPS (por exemplo, GitHub Pages) ou use um servidor local.
+3. Abra index.html para uma visualização rápida; o service worker não funciona via file://.
+4. Cadastre alguns lançamentos e teste exportar/importar backup.
+
+Próxima etapa recomendada:
+- Criar o projeto Firebase independente (Authentication + Firestore).
+- Definir estrutura multi-família com familyId e regras de segurança por família.
+- Implementar sincronização offline-first com fila de operações e IDs idempotentes.
+- Conectar backend seguro para Gemini e leitura de notas.
+
+Não coloque chaves secretas no HTML, JavaScript do navegador ou repositório público.
+
+
+ATUALIZAÇÃO — ETAPA 1 FIREBASE (LOGIN)
+- Firebase Authentication conectado ao projeto planner-financeiro-famil-5e5a0.
+- Login por e-mail/senha e Google implementados.
+- A tela do planner fica protegida até a autenticação.
+- O Firestore ainda NÃO está sincronizando dados nesta versão.
+- Próxima etapa: criar a estrutura de família/membros, regras de segurança e sincronização offline-first.
+
+IMPORTANTE: para testar em um endereço publicado, adicione o domínio em Firebase Console > Authentication > Settings > Authorized domains. O login Google/e-mail requer internet.

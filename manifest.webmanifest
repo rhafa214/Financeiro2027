@@ -1,0 +1,10 @@
+{
+  "name": "Planner Financeiro Familiar",
+  "short_name": "Planner Familiar",
+  "description": "Organização financeira compartilhada da família.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#294c3c",
+  "icons": []
+}
