@@ -158,31 +158,31 @@ function ensureMonthBills(month){
 }
 function buildMonthlyAdvice(plan,monthBills){
   const income=Number(plan?.amount||0);
-  const pendingBills=monthBills.filter(b=>!b.paid).reduce((s,b)=>s+Number(b.amount||0),0);
+  const committedBills=monthBills.reduce((s,b)=>s+Number(b.amount||0),0);
   const paidBills=monthBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount||0),0);
   const groceryBudget=Number(plan?.groceryBudget??1600), fuelBudget=Number(plan?.fuelBudget??175);
-  const flexible=income-pendingBills-groceryBudget-fuelBudget;
+  const flexible=income-committedBills-groceryBudget-fuelBudget;
   const fmt=money;
   if(!income)return {headline:"Ainda falta informar a renda prevista.",detail:"Cadastre o salário deste mês para calcular quanto pode ser destinado aos objetivos.",items:[],tone:"neutral"};
   if(flexible<=0){
-    const detail=flexible<0?"As contas pendentes e as estimativas básicas ultrapassam a renda prevista em "+fmt(Math.abs(flexible))+". Não recomendamos depósitos em metas agora.":"A renda prevista está comprometida com contas, mercado e combustível. Melhor não forçar depósitos nas caixinhas."; 
-    return {headline:"Neste mês, a prioridade é proteger o essencial.",detail,items:[{label:"Contas ainda pendentes",value:fmt(pendingBills)},{label:"Mercado estimado",value:fmt(groceryBudget)},{label:"Combustível estimado",value:fmt(fuelBudget)}],tone:"caution"};
+    const detail=flexible<0?"As contas do mês e as estimativas básicas ultrapassam a renda prevista em "+fmt(Math.abs(flexible))+". Não recomendamos depósitos em metas agora.":"A renda prevista está comprometida com contas, mercado e combustível. Melhor não forçar depósitos nas caixinhas."; 
+    return {headline:"Neste mês, a prioridade é proteger o essencial.",detail,items:[{label:"Contas previstas no mês",value:fmt(committedBills)},{label:"Mercado estimado",value:fmt(groceryBudget)},{label:"Combustível estimado",value:fmt(fuelBudget)}],tone:"caution"};
   }
   const keepFree=flexible*0.60, distributable=flexible-keepFree;
-  const goals=(state.goals||[]).filter(g=>Number(g.target||0)>Number(g.saved||0));
+  const goals=state.goals||[];
   const priorities=[];
   const add=(pattern,label,weight)=>{const g=goals.find(x=>pattern.test(x.name||""));if(g)priorities.push({label,weight});};
   add(/reserva|emerg.ncia|imprevisto/i,"Reserva de emergência",0.40);
   add(/cors|comando/i,"Kit de comando do Corsa",selectedMonth<"2027-04"?0.35:0.20);
   add(/nordeste|casamento/i,"Viagem do casamento",selectedMonth<"2027-06"?0.25:0.30);
-  add(/natal/i,"Natal",0.10);
+  add(/aparecida/i,"Viagem a Aparecida",0.15);\n  add(/natal/i,"Natal",0.10);
   if(!priorities.length)priorities.push({label:"Manter como saldo livre",weight:1});
   const totalWeight=priorities.reduce((s,x)=>s+x.weight,0);
   const items=[{label:"Manter livre como proteção do mês",value:fmt(keepFree)}];
   priorities.forEach(p=>{const amount=distributable*p.weight/totalWeight;if(amount>=1)items.push({label:p.label,value:fmt(amount),note:"Sugestão flexível, não é depósito obrigatório."})});
   const next=(state.events||[]).filter(e=>e.month&&e.month>=selectedMonth).sort((a,b)=>a.month.localeCompare(b.month))[0];
   let detail="A proposta preserva 60% do valor restante como folga e considera até 40% para objetivos. Assim, não comprometemos todo o dinheiro que precisa durar até o próximo salário.";
-  if(paidBills)detail+=" "+fmt(paidBills)+" em contas já estão marcadas como pagas."; 
+  if(paidBills)detail+=" "+fmt(paidBills)+" em contas já estão marcadas como pagas; elas continuam consideradas no cálculo para não liberar o mesmo dinheiro duas vezes."; 
   if(next)detail+=" Próximo compromisso na agenda: "+next.title+" ("+(next.dateLabel||monthLabel(next.month))+"). Confira custos ainda não cadastrados.";
   return {headline:"Depois das contas pendentes e das estimativas básicas, há "+fmt(flexible)+" para organizar.",detail,items,tone:"positive"};
 }
