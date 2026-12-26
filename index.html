@@ -354,6 +354,22 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
+  <script>
+    // Diagnóstico independente para falhas no carregamento do módulo Firebase.
+    window.__plannerAuthModuleReady = false;
+    window.addEventListener('error', event => {
+      const box = document.getElementById('authError');
+      if (box && !window.__plannerAuthModuleReady) box.textContent = 'O componente de login não carregou: ' + (event.message || 'erro ao carregar scripts') + '. Atualize a página e tente novamente.';
+    });
+    window.addEventListener('unhandledrejection', event => {
+      const box = document.getElementById('authError');
+      if (box && !window.__plannerAuthModuleReady) { const reason = event.reason; box.textContent = 'Falha ao iniciar o Firebase: ' + (reason && (reason.message || reason.code) || String(reason)) + '.'; }
+    });
+    document.addEventListener('click', event => {
+      const button = event.target.closest('#googleSignIn, #emailSignIn');
+      if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
+    }, true);
+  </script>
   <script src="./app.js"></script>
 
   <script type="module">
@@ -372,6 +388,7 @@
       appId: "1:291718632980:web:9026362350596dc3efb901"
     };
 
+    window.__plannerAuthModuleReady = true;
     const app = initializeApp(firebaseConfig);
     // App Check protege chamadas ao Firebase AI/serviços; se a validação
     // falhar neste navegador, isso não pode impedir o botão de login.
