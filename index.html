@@ -110,6 +110,7 @@
   .main{padding-bottom:35px}
   .toast{bottom:22px}
 }
+.agenda-list{display:grid;gap:12px}.agenda-item{display:grid;grid-template-columns:100px 1fr;gap:14px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff}.agenda-date{background:#edf2eb;color:var(--green);border-radius:11px;padding:10px;text-align:center;font:800 12px Manrope;align-self:start}.agenda-item h3{margin:0 0 5px}.agenda-item p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.agenda-item small{display:block;color:#9a8050;font-size:10px;margin-top:6px}@media(max-width:420px){.agenda-item{grid-template-columns:78px 1fr;gap:9px;padding:11px}.agenda-date{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sidebar,.mobile-menu-backdrop{transition:none}}
 
 </style>
@@ -180,7 +181,7 @@
         </div>
         <section class="month-planner panel">
           <div class="panel-heading"><div><span class="eyebrow">🗓️ NOSSO MÊS</span><h2 id="planMonthTitle">Planejamento de janeiro</h2><p>Vamos organizar o mês antes do dinheiro chegar.</p></div><div class="month-actions"><button class="button secondary" id="markIncomeReceived">✓ Marcar recebido</button><button class="button secondary" id="editIncomePlan">✎ Planejar salário</button></div></div>
-          <div class="plan-income"><div><span>💰 Salário previsto</span><strong id="plannedIncomeValue">R$ 0,00</strong><small id="plannedIncomeDate">Data de recebimento não definida</small></div><div class="plan-balance"><span>🌱 Previsão após compromissos</span><strong id="projectedRemainder">R$ 0,00</strong><small id="planBillsCaption">Cadastre suas contas para calcular</small></div></div>
+          <div class="plan-income"><div><span>💰 Salário previsto</span><strong id="plannedIncomeValue">R$ 0,00</strong><small id="plannedIncomeDate">Data de recebimento não definida</small><small id="planIncomeNote" class="muted"></small></div><div class="plan-balance"><span>🌱 Previsão após compromissos</span><strong id="projectedRemainder">R$ 0,00</strong><small id="planBillsCaption">Cadastre suas contas para calcular</small></div></div>
           <div class="plan-progress"><div><span>Contas comprometidas</span><strong id="plannedBillsValue">R$ 0,00</strong></div><div class="progress-track"><div class="progress-fill" id="commitmentBar" style="width:0%"></div></div><small id="commitmentCaption">Ainda não há compromissos neste mês.</small></div>
           <div class="month-actions"><button class="button secondary" data-go="contas">📋 Ver contas do mês</button><button class="button secondary" id="quickAddBill">＋ Adicionar compromisso</button></div>
         </section>
@@ -204,7 +205,7 @@
             <button class="button secondary full" data-go="configuracoes">Configurar espaço familiar</button>
           </article>
         </div>
-        <div class="notice"><span>💡</span><p><strong>Importante:</strong> esta primeira versão salva os dados neste navegador. A sincronização familiar na nuvem será ativada na próxima etapa, após configurar as credenciais do serviço.</p></div>
+        <div class="notice"><span>🤝</span><p><strong>Espaço da família:</strong> os dados financeiros e os planos são compartilhados entre as duas contas autorizadas. Quando estiver sem internet, você continua usando o planner e a sincronização acontece quando a conexão voltar.</p></div>
       </section>
 
       <section class="view" id="view-movimentacoes">
@@ -234,7 +235,7 @@
 
       <section class="view" id="view-agenda">
         <div class="section-heading"><div><h2>Agenda familiar</h2><p>Datas importantes e lembretes financeiros.</p></div></div>
-        <div class="panel"><div class="empty-state"><span>🗓️</span><strong>Seu calendário começa aqui</strong><p>Na próxima etapa vamos incluir eventos, vencimentos e lembretes recorrentes.</p></div></div>
+        <div class="panel"><div id="agendaList" class="agenda-list"><div class="empty-state"><span>🗓️</span><strong>Organizando as datas da família…</strong></div></div></div>
       </section>
 
       <section class="view" id="view-chat">
@@ -246,8 +247,8 @@
         <div class="section-heading"><div><h2>Configurações</h2><p>Personalize o espaço da família e seus dados.</p></div></div>
         <div class="settings-grid">
           <div class="panel"><h3>Espaço familiar</h3><label>Nome da família<input id="familyNameInput" value="Nossa família"></label><label>Seu nome / identificação<input id="memberNameInput" value="Você"></label><button class="button primary" id="saveFamily">Salvar informações</button></div>
-          <div class="panel"><h3>Dados e segurança</h3><p class="muted">Seus registros desta versão ficam armazenados localmente neste navegador.</p><button class="button secondary full" id="exportData">Exportar backup JSON</button><label class="button secondary full file-button">Importar backup<input type="file" id="importData" accept=".json,application/json"></label><button class="button danger full" id="clearData">Apagar dados deste dispositivo</button></div>
-          <div class="panel"><h3>Conta conectada</h3><p id="accountInfo">Entre para identificar sua conta.</p><div class="status-line"><span class="status-dot pending"></span> <span id="cloudStatus">Login Firebase em preparação</span></div><p class="muted small">A sincronização familiar será ativada após configurarmos a estrutura e as regras de acesso do Firestore.</p></div>
+          <div class="panel"><h3>Dados e segurança</h3><p class="muted">Seus registros ficam salvos neste aparelho e sincronizados com o espaço familiar na nuvem quando houver conexão.</p><button class="button secondary full" id="exportData">Exportar backup JSON</button><label class="button secondary full file-button">Importar backup<input type="file" id="importData" accept=".json,application/json"></label><button class="button danger full" id="clearData">Apagar dados deste dispositivo</button></div>
+          <div class="panel"><h3>Conta conectada</h3><p id="accountInfo">Entre para identificar sua conta.</p><div class="status-line"><span class="status-dot pending"></span> <span id="cloudStatus">Login Firebase em preparação</span></div><p class="muted small">Somente as duas contas autorizadas podem acessar os dados compartilhados da família.</p></div>
         </div>
       </section>
     </main>
@@ -301,6 +302,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, doc, runTransaction, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD6InWJINjIsDUUd_COgwvxJjHTl7ZSYro",
@@ -313,6 +315,73 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
+    const allowedUIDs = new Set(['vevA6XpZouPo4kUfbRaHipWHG2y1','LLrwhONK2HO2jQ05PKX0GiaaeQ73']);
+    let cloudUser = null;
+    let familyRef = null;
+    let stopFamilyListener = null;
+    let cloudSaveTimer = null;
+    const setCloudStatus = (title, detail) => {
+      document.getElementById('cloudStatus').textContent = title;
+      document.getElementById('syncText').textContent = title;
+      document.getElementById('syncDetail').textContent = detail;
+    };
+    async function connectFamilyCloud(user) {
+      if (!allowedUIDs.has(user.uid)) {
+        gate.classList.remove('auth-hidden');
+        errorBox.textContent = 'Esta conta não está autorizada a acessar o espaço familiar.';
+        setCloudStatus('Conta não autorizada','Acesso restrito às duas contas da família.');
+        return;
+      }
+      cloudUser = user;
+      familyRef = doc(db, 'families', 'main');
+      setCloudStatus('Conectando ao espaço familiar…','Verificando os dados compartilhados.');
+      try {
+        const localState = window.getPlannerState ? window.getPlannerState() : {};
+        const result = await runTransaction(db, async transaction => {
+          const snapshot = await transaction.get(familyRef);
+          if (snapshot.exists()) {
+            return { state: snapshot.data().state, created: false };
+          }
+          transaction.set(familyRef, { state: localState, updatedAt: Date.now(), updatedBy: user.uid, schemaVersion: 1 });
+          return { state: localState, created: true };
+        });
+        if (result.state && window.applyPlannerCloudState) window.applyPlannerCloudState(result.state);
+        if (stopFamilyListener) stopFamilyListener();
+        stopFamilyListener = onSnapshot(familyRef, snapshot => {
+          if (!snapshot.exists()) return;
+          const data = snapshot.data();
+          if (data.state && data.updatedBy !== cloudUser?.uid && window.applyPlannerCloudState) {
+            window.applyPlannerCloudState(data.state);
+          }
+          setCloudStatus('☁️ Família sincronizada', navigator.onLine ? 'Alterações compartilhadas em tempo real.' : 'Offline: alterações locais aguardando conexão.');
+        }, error => {
+          setCloudStatus('Sincronização pausada', error.code || 'Verifique a conexão com o Firebase.');
+        });
+        setCloudStatus('☁️ Família sincronizada', result.created ? 'Espaço familiar criado com o planejamento inicial.' : 'Dados da família carregados da nuvem.');
+      } catch (error) {
+        console.error('Falha ao conectar ao Firestore:', error);
+        setCloudStatus('Dados salvos neste aparelho', navigator.onLine ? 'Não foi possível conectar ao Firestore. Confira as regras publicadas.' : 'Offline: a sincronização será tentada quando a internet voltar.');
+      }
+    }
+    window.plannerCloud = {
+      queueSave(nextState) {
+        if (!cloudUser || !familyRef) return;
+        clearTimeout(cloudSaveTimer);
+        const snapshot = JSON.parse(JSON.stringify(nextState));
+        cloudSaveTimer = setTimeout(async () => {
+          try {
+            await setDoc(familyRef, { state: snapshot, updatedAt: Date.now(), updatedBy: cloudUser.uid, schemaVersion: 1 });
+            setCloudStatus('☁️ Família sincronizada','Alterações salvas e compartilhadas.');
+          } catch (error) {
+            console.error('Falha ao salvar no Firestore:', error);
+            setCloudStatus('Salvo neste aparelho','A nuvem será atualizada quando a conexão permitir.');
+          }
+        }, 650);
+      }
+    };
+    let currentAuthUser = null;
+    window.addEventListener('online', () => { if (currentAuthUser && allowedUIDs.has(currentAuthUser.uid)) connectFamilyCloud(currentAuthUser); });
     const googleProvider = new GoogleAuthProvider();
     const gate = document.getElementById('authGate');
     const errorBox = document.getElementById('authError');
@@ -352,10 +421,22 @@
     }
 
     onAuthStateChanged(auth, user => {
-      gate.classList.toggle('auth-hidden', !!user);
+      currentAuthUser = user;
+      gate.classList.toggle('auth-hidden', !!user && allowedUIDs.has(user.uid));
       document.getElementById('accountInfo').textContent = user ? `${user.displayName || user.email} · ${user.email} · UID: ${user.uid}` : 'Nenhuma conta conectada.';
-      document.getElementById('cloudStatus').textContent = user ? 'Autenticação Firebase ativa · Firestore ainda não sincronizado' : 'Aguardando login';
-      if (user && user.displayName) {
+      if (!user) {
+        setCloudStatus('Aguardando login','Entre com uma das contas autorizadas.');
+        if (stopFamilyListener) { stopFamilyListener(); stopFamilyListener = null; }
+        cloudUser = null; familyRef = null;
+        return;
+      }
+      if (!allowedUIDs.has(user.uid)) {
+        gate.classList.remove('auth-hidden');
+        errorBox.textContent = 'Esta conta não está autorizada a acessar o espaço familiar.';
+        setCloudStatus('Conta não autorizada','Acesso restrito às duas contas da família.');
+        return;
+      }
+      if (user.displayName) {
         const name = user.displayName.split(' ')[0];
         const memberInput = document.getElementById('memberNameInput');
         if (memberInput && (!memberInput.value || memberInput.value === 'Você')) {
@@ -364,6 +445,7 @@
           if (current) current.textContent = name;
         }
       }
+      connectFamilyCloud(user);
     });
   </script>
 
