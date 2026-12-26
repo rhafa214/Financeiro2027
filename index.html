@@ -551,7 +551,7 @@
       }
       try {
         const ai = getAI(app, { backend: new GoogleAIBackend() });
-        const model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });
+        const model = getGenerativeModel(ai, { model: "gemini-3.8-flash" });
         window.askFinanceAI = async (question, context, history=[]) => {
           if (!isAllowedUser(auth.currentUser)) throw new Error("Entre com uma das contas autorizadas.");
           const prompt = "Você é o assistente financeiro da família. Responda em português brasileiro, com empatia e clareza. Use apenas os dados fornecidos; não invente lançamentos. Diferencie previsão de valor efetivamente pago. Não recomende comprometer dinheiro necessário para contas e despesas essenciais. Se faltarem dados, diga isso. Contexto atual em JSON: "+JSON.stringify(context)+"\nHistórico recente: "+JSON.stringify(history)+"\nPergunta: "+question;
