@@ -234,7 +234,7 @@
       <section class="view" id="view-mercado">
         <div class="section-heading"><div><h2>Mercado inteligente 🛒</h2><p>Entenda os preços, acompanhe os gastos e prepare a próxima compra.</p></div></div>
         <div class="market-grid">
-          <div class="panel upload-panel"><div class="upload-icon">🧾</div><h3>Guardar nota fiscal</h3><p>Selecione uma foto ou PDF para registrar a nota na fila local. A leitura automática por QR Code ou foto será conectada em uma etapa própria. Por enquanto, registre os itens manualmente; a importação será revisada antes de entrar no histórico.</p><label class="button primary file-button">Escolher foto ou PDF<input type="file" id="receiptFile" accept="image/*,.pdf"></label><div id="receiptStatus" class="muted small"></div><div class="receipt-list" id="receiptList"><div class="empty-state"><span>🧾</span><strong>Nenhuma nota adicionada</strong><p>Os arquivos guardados aparecerão aqui.</p></div></div></div>
+          <div class="panel upload-panel"><div class="upload-icon">🧾</div><h3>Ler nota fiscal pelo QR Code</h3><p>Fotografe o QR Code impresso na NFC-e. O planner identifica o endereço e a chave, e abre a consulta pública oficial para conferir os dados.</p><label class="button primary file-button">📷 Fotografar QR Code<input type="file" id="receiptQrImage" accept="image/*" capture="environment"></label><form id="receiptQrForm" class="shopping-form"><label>Ou cole o endereço lido pelo aplicativo de câmera<input id="receiptQrText" type="url" placeholder="https://...sefaz.../qrcode?..."></label><button class="button secondary" type="submit">Identificar QR Code</button></form><div id="receiptStatus" class="muted small"></div><div id="receiptLookup" class="notice" hidden></div><hr><h3>Foto ou PDF da nota (alternativa)</h3><p>O arquivo fica apenas na fila local por enquanto. A extração automática por imagem ainda depende da etapa de processamento.</p><label class="button secondary file-button">Escolher foto ou PDF<input type="file" id="receiptFile" accept="image/*,.pdf"></label><div class="receipt-list" id="receiptList"><div class="empty-state"><span>🧾</span><strong>Nenhuma nota adicionada</strong><p>Os arquivos guardados aparecerão aqui.</p></div></div></div>
           <div class="panel"><div class="panel-heading"><div><h3>📅 Total registrado por mês</h3><p>Somente os itens lançados no histórico.</p></div></div><div id="marketMonthTotals"></div></div>
         </div>
         <div class="panel market-form-panel">
@@ -289,7 +289,7 @@
 
       <section class="view" id="view-chat">
         <div class="section-heading"><div><h2>Chat financeiro</h2><p>Converse com o assistente para organizar as finanças.</p></div><span class="ai-label">✧ Assistente IA</span></div>
-        <div class="panel chat-panel"><div class="chat-message assistant"><span class="chat-avatar">✧</span><div><strong>Assistente financeiro</strong><p>Olá! Posso ajudar a organizar as finanças da família. Nesta primeira versão, o chat está preparado visualmente; a conexão segura com a IA será adicionada na próxima etapa.</p></div></div><div class="chat-suggestions"><button>Quanto gastamos este mês?</button><button>Registrar uma despesa</button><button>Como estão nossas metas?</button></div><form id="chatForm" class="chat-input"><input id="chatInput" placeholder="Escreva uma mensagem…" disabled><button class="button primary" disabled>Enviar</button></form><small class="muted">A IA precisa de conexão com a internet e configuração do backend.</small></div>
+        <div class="panel chat-panel"><div id="chatMessages" class="chat-messages"><div class="chat-message assistant"><span class="chat-avatar">✧</span><div><strong>Assistente financeiro</strong><p>Posso analisar o orçamento, explicar os gastos, acompanhar metas e ajudar com o mercado. Ative o Firebase AI Logic para conversar com a IA.</p></div></div></div><div class="chat-suggestions"><button type="button">Quanto gastamos este mês?</button><button type="button">Como estão nossas metas?</button><button type="button">O que podemos reservar sem apertar o mês?</button></div><form id="chatForm" class="chat-input"><input id="chatInput" placeholder="Pergunte sobre as finanças da família…"><button class="button primary" type="submit">Enviar</button></form><small id="aiStatus" class="muted">IA protegida pelo Firebase AI Logic. Requer ativação no console do Firebase.</small></div>
       </section>
 
       <section class="view" id="view-configuracoes">
@@ -352,6 +352,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
     import { getFirestore, doc, runTransaction, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD6InWJINjIsDUUd_COgwvxJjHTl7ZSYro",
@@ -547,6 +548,20 @@
           const current = document.getElementById('currentMember');
           if (current) current.textContent = name;
         }
+      }
+      try {
+        const ai = getAI(app, { backend: new GoogleAIBackend() });
+        const model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });
+        window.askFinanceAI = async (question, context, history=[]) => {
+          if (!isAllowedUser(auth.currentUser)) throw new Error("Entre com uma das contas autorizadas.");
+          const prompt = "Você é o assistente financeiro da família. Responda em português brasileiro, com empatia e clareza. Use apenas os dados fornecidos; não invente lançamentos. Diferencie previsão de valor efetivamente pago. Não recomende comprometer dinheiro necessário para contas e despesas essenciais. Se faltarem dados, diga isso. Contexto atual em JSON: "+JSON.stringify(context)+"\nHistórico recente: "+JSON.stringify(history)+"\nPergunta: "+question;
+          const result = await model.generateContent(prompt);
+          return result.response.text();
+        };
+        document.getElementById("aiStatus").textContent = "✧ IA conectada ao Firebase AI Logic. As respostas usam os dados financeiros do mês selecionado.";
+      } catch (aiError) {
+        window.askFinanceAI = null;
+        document.getElementById("aiStatus").textContent = "IA não ativada no Firebase ainda. Abra Firebase Console → AI Services → AI Logic e habilite Gemini Developer API.";
       }
       connectFamilyCloud(user);
     });
