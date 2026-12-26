@@ -4,7 +4,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const localISO = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = localISO();
 
-function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],events:[],funds:[]}}
+function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],marketPurchases:[],shoppingList:[],events:[],funds:[]}}
 function seededState(){
   const monthlyPlans={};
   for(let month=1;month<=12;month++){
@@ -87,9 +87,9 @@ function loadState(){
     const raw=localStorage.getItem(DB_KEY);
     if(!raw)return seededState();
     const saved=JSON.parse(raw)||{};
-    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.funds||[]).length||(saved.receipts||[]).length||(saved.events||[]).length;
+    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.funds||[]).length||(saved.receipts||[]).length||(saved.marketPurchases||[]).length||(saved.shoppingList||[]).length||(saved.events||[]).length;
     if(!hasContent)return {...seededState(),familyName:saved.familyName||"Nossa família",memberName:saved.memberName||"Você"};
-    return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{},events:saved.events||[]};
+    return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{},events:saved.events||[],marketPurchases:saved.marketPurchases||[],shoppingList:saved.shoppingList||[]};
   }catch{return seededState()}
 }
 let state = loadState();
@@ -97,7 +97,7 @@ applyPlannerDefaults(state);
 let selectedMonth = state.defaultMonth || today.slice(0,7);
 window.getPlannerState=()=>state;
 window.applyPlannerCloudState=(remote)=>{
-  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[],funds:remote?.funds||[]};applyPlannerDefaults(state);
+  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[],funds:remote?.funds||[],marketPurchases:remote?.marketPurchases||[],shoppingList:remote?.shoppingList||[]};applyPlannerDefaults(state);
   selectedMonth=state.defaultMonth||selectedMonth;
   localStorage.setItem(DB_KEY,JSON.stringify(state));
   render();
@@ -113,8 +113,7 @@ function saveState(){
 function money(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function dateBR(v){if(!v)return "";return new Date(v+"T12:00:00").toLocaleDateString("pt-BR")}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-function showView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));$$(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={inicio:"",movimentacoes:"Movimentações",contas:"Contas e compromissos",mercado:"Mercado inteligente",metas:"Metas e projetos",agenda:"Agenda familiar",chat:"Chat financeiro",configuracoes:"Configurações"};$("#pageTitle").textContent=titles[name]||"Planner Familiar";if(name==="inicio")updateGreeting();window.scrollTo({top:0,behavior:"smooth"})}
-$$(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+function showView(name){if(!$("#view-"+name))return;$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));$$(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={inicio:"",movimentacoes:"Movimentações",contas:"Contas e compromissos",mercado:"Mercado inteligente",metas:"Metas e projetos",agenda:"Agenda familiar",chat:"Chat financeiro",configuracoes:"Configurações"};$("#pageTitle").textContent=titles[name]||"Planner Familiar";if(name==="inicio")updateGreeting();window.scrollTo({top:0,behavior:"smooth"})}
 const mobileMenuToggle=$("#mobileMenuToggle");
 const mobileMenuBackdrop=$("#mobileMenuBackdrop");
 function closeMobileMenu(){
@@ -125,12 +124,17 @@ function openMobileMenu(){
   document.body.classList.add("mobile-menu-open");
   if(mobileMenuToggle){mobileMenuToggle.setAttribute("aria-expanded","true");mobileMenuToggle.setAttribute("aria-label","Fechar menu");mobileMenuToggle.textContent="×"}
 }
-// O botão possui acionamento inline para evitar dependência deste listener.
-if(mobileMenuBackdrop) mobileMenuBackdrop.addEventListener("click",closeMobileMenu);
-$$(".sidebar .nav-item[data-view]").forEach(b=>b.addEventListener("click",closeMobileMenu));
+// Navegação delegada: um único ponto de entrada para desktop e celular.
+document.addEventListener("click",e=>{
+  const nav=e.target.closest(".nav-item[data-view]");
+  if(nav){e.preventDefault();showView(nav.dataset.view);closeMobileMenu();return;}
+  const go=e.target.closest("[data-go]");
+  if(go){e.preventDefault();showView(go.dataset.go);closeMobileMenu();}
+},true);
+if(mobileMenuToggle)mobileMenuToggle.addEventListener("click",()=>document.body.classList.contains("mobile-menu-open")?closeMobileMenu():openMobileMenu());
+if(mobileMenuBackdrop)mobileMenuBackdrop.addEventListener("click",closeMobileMenu);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 window.addEventListener("resize",()=>{if(window.innerWidth>680)closeMobileMenu()});
-$$("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
 function openDialog(id){const d=$("#"+id);d.showModal()}
 $$("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
 $("#quickAdd").onclick=$("#addMovement").onclick=()=>{const f=$("#movementForm");f.reset();f.elements.date.value=today;f.elements.member.value=state.memberName;openDialog("movementDialog")};
@@ -186,6 +190,24 @@ function buildMonthlyAdvice(plan,monthBills){
   if(next)detail+=" Próximo compromisso na agenda: "+next.title+" ("+(next.dateLabel||monthLabel(next.month))+"). Confira custos ainda não cadastrados.";
   return {headline:"Depois das contas pendentes e das estimativas básicas, há "+fmt(flexible)+" para organizar.",detail,items,tone:"positive"};
 }
+function normalizeMarketName(value){return String(value||"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/\\s+/g," ")}
+function renderMarket(){
+  const purchases=(state.marketPurchases||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const list= $("#marketHistory");
+  if(list)list.innerHTML=purchases.length?purchases.slice(0,30).map(p=>{
+    const previous=purchases.filter(x=>normalizeMarketName(x.name)===normalizeMarketName(p.name)&&x.id!==p.id&&(x.date||"")<(p.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    const delta=previous?Number(p.unitPrice||0)-Number(previous.unitPrice||0):null;
+    const trend=delta===null?"Sem histórico":Math.abs(delta)<0.005?"Preço estável":delta>0?"Subiu "+money(delta):"Caiu "+money(Math.abs(delta));
+    const cls=delta===null?"":Math.abs(delta)<0.005?"positive":delta>0?"negative":"positive";
+    return '<div class="market-item"><div class="movement-icon">🛒</div><div class="movement-main"><strong>'+esc(p.name)+'</strong><small>'+dateBR(p.date)+' · '+esc(p.store||"Mercado não informado")+' · '+esc(p.quantity)+" "+esc(p.unit||"un.")+'</small><small class="'+cls+'">'+trend+(previous?" · anterior "+money(previous.unitPrice):"")+'</small></div><strong class="movement-amount">'+money(p.total)+'</strong><button class="text-button" data-market-delete="'+p.id+'">Excluir</button></div>';
+  }).join(""):empty("📊","Ainda não há preços registrados","Registre alguns itens das compras para começar a comparar os meses.");
+  const monthTotals={};purchases.forEach(p=>{const m=(p.date||"").slice(0,7);if(m)monthTotals[m]=(monthTotals[m]||0)+Number(p.total||0)});
+  const monthKeys=Object.keys(monthTotals).sort().reverse().slice(0,4);
+  const totals=$("#marketMonthTotals");if(totals)totals.innerHTML=monthKeys.length?monthKeys.map(m=>'<div class="mini-row"><span>'+monthLabel(m)+'</span><strong>'+money(monthTotals[m])+'</strong></div>').join(""):empty("🧺","Sem compras registradas","Os totais aparecerão conforme você adicionar itens.");
+  const shop=$("#shoppingItems");
+  if(shop)shop.innerHTML=(state.shoppingList||[]).length?state.shoppingList.map(item=>'<div class="market-item"><label class="shopping-check"><input type="checkbox" data-shopping-check="'+item.id+'" '+(item.checked?"checked":"")+'> <span class="'+(item.checked?"shopping-done":"")+'">'+esc(item.name)+'</span></label><small>'+esc(item.quantity||1)+' '+esc(item.unit||"un.")+(item.brand?" · "+esc(item.brand):"")+'</small><button class="text-button" data-shopping-delete="'+item.id+'">Remover</button></div>').join(""):empty("📝","Lista vazia por enquanto","Adicione o que está faltando em casa.");
+  const count=(state.shoppingList||[]).filter(i=>!i.checked).length;const countEl=$("#shoppingCount");if(countEl)countEl.textContent=count+" item(ns) pendente(s)";
+}
 function render(){
   ensureMonthBills(selectedMonth);
   const ms=state.movements.filter(m=>m.date?.startsWith(selectedMonth));const income=ms.filter(m=>m.type==="receita").reduce((a,m)=>a+m.amount,0);const expense=ms.filter(m=>m.type==="despesa").reduce((a,m)=>a+m.amount,0);
@@ -205,6 +227,7 @@ function render(){
   $("#receiptList").innerHTML=state.receipts.length?state.receipts.map(r=>`<div class="receipt-row"><div class="movement-icon">🧾</div><div class="movement-main"><strong>${esc(r.name)}</strong><small>${dateBR(r.date)} · ${esc(r.status)}</small></div></div>`).join(""):empty("🛍️","Nenhuma nota adicionada","Suas compras aparecerão aqui.");
   const events=(state.events||[]).slice().sort((a,b)=>(a.month||"").localeCompare(b.month||""));
   $("#agendaList").innerHTML=events.length?events.map(ev=>`<article class="agenda-item"><div class="agenda-date">${esc(ev.dateLabel||ev.month||"A definir")}</div><div><h3>${ev.type==="birthday"?"🎂":ev.type==="trip"?"🧳":"🎄"} ${esc(ev.title)}</h3><p>${esc(ev.details)}</p>${ev.approximate?"<small>Data aproximada — confirmar antes de reservar.</small>":""}</div></article>`).join(""):empty("🗓️","Nenhuma data cadastrada","Adicione os próximos compromissos da família.");
+  renderMarket();
 }
 function movementHTML(m,actions=false){return `<div class="movement-row"><div class="movement-icon">${m.type==="receita"?"↗":"↙"}</div><div class="movement-main"><strong>${esc(m.description)}</strong><small>${esc(m.category)} · ${dateBR(m.date)} · ${esc(m.member)}</small></div><strong class="movement-amount ${m.type==="receita"?"positive":"negative"}">${m.type==="receita"?"+":"−"} ${money(m.amount)}</strong>${actions?`<button class="text-button" data-delete="${m.id}" title="Excluir">Excluir</button>`:""}</div>`}
 function empty(icon,title,desc){return `<div class="empty-state"><span>${icon}</span><strong>${title}</strong><p>${desc}</p></div>`}
@@ -217,7 +240,20 @@ $("#billsMonth").addEventListener("change",e=>{if(e.target.value){selectedMonth=
 $("#previousMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number);selectedMonth=new Date(y,m-2,1).toISOString().slice(0,7);saveState()};
 $("#nextMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number);selectedMonth=new Date(y,m,1).toISOString().slice(0,7);saveState()};
 $("#saveFamily").onclick=()=>{state.familyName=$("#familyNameInput").value.trim()||"Nossa família";state.memberName=$("#memberNameInput").value.trim()||"Você";saveState();toast("Informações da família salvas.")};
-$("#receiptFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;state.receipts.unshift({id:crypto.randomUUID(),name:file.name,date:today,status:"Aguardando leitura por IA",size:file.size});saveState();$("#receiptStatus").textContent=`${file.name} foi adicionado à fila local. A análise por IA será ativada quando conectarmos o serviço.`;toast("Arquivo adicionado à fila local.")});
+$("#marketPurchaseForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get("name")||"").trim();const quantity=Number(f.get("quantity")||1);const unitPrice=Number(f.get("unitPrice")||0);
+  if(!name||quantity<=0||unitPrice<0){toast("Confira o nome, a quantidade e o preço.");return}
+  state.marketPurchases.unshift({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),category:String(f.get("category")||"Outros"),store:String(f.get("store")||"").trim(),date:String(f.get("date")||today),quantity,unit:String(f.get("unit")||"un."),unitPrice,total:quantity*unitPrice,createdAt:new Date().toISOString()});
+  e.currentTarget.reset();e.currentTarget.elements.date.value=today;saveState();toast("Item e preço registrados no histórico.");
+});
+$("#shoppingForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get("name")||"").trim();if(!name)return;
+  state.shoppingList.push({id:crypto.randomUUID(),name,brand:String(f.get("brand")||"").trim(),quantity:String(f.get("quantity")||"1"),unit:String(f.get("unit")||"un."),checked:false});e.currentTarget.reset();saveState();toast("Item adicionado à lista.");
+});
+$("#shoppingItems").addEventListener("change",e=>{const input=e.target.closest("[data-shopping-check]");if(!input)return;const item=state.shoppingList.find(x=>x.id===input.dataset.shoppingCheck);if(item){item.checked=input.checked;saveState()}});
+$("#shoppingItems").addEventListener("click",e=>{const b=e.target.closest("[data-shopping-delete]");if(!b)return;state.shoppingList=state.shoppingList.filter(x=>x.id!==b.dataset.shoppingDelete);saveState();toast("Item removido da lista.")});
+$("#marketHistory").addEventListener("click",e=>{const b=e.target.closest("[data-market-delete]");if(!b)return;if(!confirm("Excluir este registro de preço?"))return;state.marketPurchases=state.marketPurchases.filter(x=>x.id!==b.dataset.marketDelete);saveState();toast("Registro excluído.")});
+$("#receiptFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;state.receipts.unshift({id:crypto.randomUUID(),name:file.name,date:today,status:"Aguardando leitura por IA",size:file.size});saveState();$("#receiptStatus").textContent=`${file.name} foi adicionado à fila local. A leitura automática ainda será conectada; por enquanto, registre os itens manualmente abaixo.`;toast("Nota adicionada à fila local.")});
 $("#exportData").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-planner-familiar.json";a.click();URL.revokeObjectURL(a.href);toast("Backup exportado.")};
 $("#importData").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.movements)||!Array.isArray(data.bills)||!Array.isArray(data.goals))throw Error();if(!confirm("Importar este backup e substituir os dados atuais deste navegador?"))return;state={...blankState(),...data};saveState();toast("Backup importado.")}catch{toast("Não foi possível importar. Verifique o arquivo.")}e.target.value=""});
 $("#clearData").onclick=()=>{if(!confirm("Isso apagará os dados salvos neste navegador. Exporte um backup antes. Continuar?"))return;state=blankState();saveState();toast("Dados locais apagados.")};
