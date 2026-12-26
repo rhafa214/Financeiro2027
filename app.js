@@ -24,7 +24,7 @@ function openMobileMenu(){
   document.body.classList.add("mobile-menu-open");
   if(mobileMenuToggle){mobileMenuToggle.setAttribute("aria-expanded","true");mobileMenuToggle.setAttribute("aria-label","Fechar menu");mobileMenuToggle.textContent="×"}
 }
-if(mobileMenuToggle) mobileMenuToggle.addEventListener("click",()=>document.body.classList.contains("mobile-menu-open")?closeMobileMenu():openMobileMenu());
+// O botão possui acionamento inline para evitar dependência deste listener.
 if(mobileMenuBackdrop) mobileMenuBackdrop.addEventListener("click",closeMobileMenu);
 $( ".sidebar .nav-item[data-view]" ).forEach(b=>b.addEventListener("click",closeMobileMenu));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
