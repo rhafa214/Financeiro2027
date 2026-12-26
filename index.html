@@ -373,11 +373,17 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    // App Check precisa iniciar antes de Auth, Firestore e Firebase AI Logic.
-    const appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider("6LdXxlEuAAAAAJ44Nsfp9QBrkFbDRSoBviz9mvPN"),
-      isTokenAutoRefreshEnabled: true
-    });
+    // App Check protege chamadas ao Firebase AI/serviços; se a validação
+    // falhar neste navegador, isso não pode impedir o botão de login.
+    let appCheck = null;
+    try {
+      appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider("6LdXxlEuAAAAAJ44Nsfp9QBrkFbDRSoBviz9mvPN"),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (error) {
+      console.error('App Check não inicializou neste navegador:', error);
+    }
     const auth = getAuth(app);
     const db = getFirestore(app);
     const allowedUIDs = new Set(['vevA6XpZouPo4kUfbRaHipWHG2y1','LLrwhONK2HO2jQ05PKX0GiaaeQ73']);
