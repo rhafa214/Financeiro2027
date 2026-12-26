@@ -113,6 +113,8 @@
 .agenda-list{display:grid;gap:12px}.agenda-item{display:grid;grid-template-columns:100px 1fr;gap:14px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff}.agenda-date{background:#edf2eb;color:var(--green);border-radius:11px;padding:10px;text-align:center;font:800 12px Manrope;align-self:start}.agenda-item h3{margin:0 0 5px}.agenda-item p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.agenda-item small{display:block;color:#9a8050;font-size:10px;margin-top:6px}@media(max-width:420px){.agenda-item{grid-template-columns:78px 1fr;gap:9px;padding:11px}.agenda-date{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sidebar,.mobile-menu-backdrop{transition:none}}
 
+
+.advice-panel{margin:18px 0;background:linear-gradient(130deg,#fff 0%,#f4f6ef 100%)}.advice-icon{font-size:32px}.advice-summary{padding:15px 17px;border-radius:13px;background:#edf2eb;color:#294c3c}.advice-summary.caution{background:#fff4e6;color:#805a2c}.advice-summary strong{font:800 15px Manrope;display:block}.advice-summary p{font-size:12px;line-height:1.55;margin:7px 0 0;color:inherit}.advice-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.advice-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.advice-item span,.advice-item small{display:block;color:var(--muted);font-size:10px}.advice-item strong{display:block;font:800 17px Manrope;margin:6px 0}.advice-footnote{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:13px}@media(max-width:680px){.advice-items{grid-template-columns:1fr}.advice-panel .panel-heading{align-items:flex-start}}
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -184,7 +186,12 @@
           <div class="plan-progress"><div><span>Contas comprometidas</span><strong id="plannedBillsValue">R$ 0,00</strong></div><div class="progress-track"><div class="progress-fill" id="commitmentBar" style="width:0%"></div></div><small id="commitmentCaption">Ainda não há compromissos neste mês.</small></div>
           <div class="month-actions"><button class="button secondary" data-go="contas">📋 Ver contas do mês</button><button class="button secondary" id="quickAddBill">＋ Adicionar compromisso</button></div>
         </section>
-        <div class="section-heading"><div><h2>Resumo financeiro</h2><p>Visão dos registros deste mês</p></div><button class="button primary" id="quickAdd">＋ Novo lançamento</button></div>
+        <section class="panel advice-panel" id="monthlyAdvice">
+  <div class="panel-heading"><div><span class="eyebrow">✦ CONSULTORIA FINANCEIRA DA FAMÍLIA</span><h2>Orientação do mês</h2><p id="adviceSubtitle">Uma sugestão que acompanha a realidade do mês.</p></div><span class="advice-icon">🌱</span></div>
+  <div id="adviceContent"><div class="empty-state"><span>🧭</span><strong>Preparando sua orientação</strong><p>Vamos analisar entradas, contas e prioridades.</p></div></div>
+  <small class="advice-footnote">Sugestão automática e revisável. Não movimenta dinheiro. Mercado e combustível usam estimativas iniciais, não gastos confirmados.</small>
+</section>
+<div class="section-heading"><div><h2>Resumo financeiro</h2><p>Visão dos registros deste mês</p></div><button class="button primary" id="quickAdd">＋ Novo lançamento</button></div>
         <div class="stat-grid">
           <article class="stat-card"><span>Saldo registrado</span><strong id="balanceValue">R$ 0,00</strong><small>Receitas menos despesas</small></article>
           <article class="stat-card"><span>Receitas</span><strong id="incomeValue">R$ 0,00</strong><small>Registros deste mês</small></article>
