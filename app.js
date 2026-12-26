@@ -114,6 +114,28 @@ function money(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",c
 function dateBR(v){if(!v)return "";return new Date(v+"T12:00:00").toLocaleDateString("pt-BR")}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function showView(name){if(!$("#view-"+name))return;$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));$$(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={inicio:"",movimentacoes:"Movimentações",contas:"Contas e compromissos",mercado:"Mercado inteligente",metas:"Metas e projetos",agenda:"Agenda familiar",chat:"Chat financeiro",configuracoes:"Configurações"};$("#pageTitle").textContent=titles[name]||"Planner Familiar";if(name==="inicio")updateGreeting();window.scrollTo({top:0,behavior:"smooth"})}
+// No celular, o painel começa enxuto; os detalhes ficam disponíveis sob demanda.
+const dashboardStats=$("#view-inicio .stat-grid");
+if(dashboardStats&&!$("#mobileDashboardMore")){
+  const more=document.createElement("button");
+  more.id="mobileDashboardMore";more.type="button";more.textContent="＋ Ver orientação e detalhes do mês";
+  dashboardStats.insertAdjacentElement("afterend",more);
+  document.body.classList.add("dashboard-details-collapsed");
+  more.addEventListener("click",()=>{
+    const open=document.body.classList.toggle("dashboard-details-collapsed")===false;
+    more.textContent=open?"− Recolher detalhes do mês":"＋ Ver orientação e detalhes do mês";
+    if(open)$("#view-inicio .advice-panel")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+// O cabeçalho reaparece ao primeiro gesto de rolagem para cima.
+let lastMobileScroll=window.scrollY;
+window.addEventListener("scroll",()=>{
+  if(window.innerWidth>680)return;
+  const current=window.scrollY,delta=current-lastMobileScroll,bar=$("#plannerApp .topbar");
+  if(current<55||delta<-5){bar?.classList.remove("nav-hidden");}
+  else if(delta>7&&!document.body.classList.contains("mobile-menu-open")){bar?.classList.add("nav-hidden");}
+  lastMobileScroll=current;
+},{passive:true});
 const mobileMenuToggle=$("#mobileMenuToggle");
 const mobileMenuBackdrop=$("#mobileMenuBackdrop");
 function closeMobileMenu(){
