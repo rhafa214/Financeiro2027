@@ -179,7 +179,8 @@ function buildMonthlyAdvice(plan,monthBills){
   add(/reserva|emerg.ncia|imprevisto/i,"Reserva de emergência",0.40);
   add(/cors|comando/i,"Kit de comando do Corsa",selectedMonth<"2027-04"?0.35:0.20);
   add(/nordeste|casamento/i,"Viagem do casamento",selectedMonth<"2027-06"?0.25:0.30);
-  add(/aparecida/i,"Viagem a Aparecida",0.15);\n  add(/natal/i,"Natal",0.10);
+  add(/aparecida/i,"Viagem a Aparecida",0.15);
+  add(/natal/i,"Natal",0.10);
   if(!priorities.length)priorities.push({label:"Manter como saldo livre",weight:1});
   const totalWeight=priorities.reduce((s,x)=>s+x.weight,0);
   const items=[{label:"Manter livre como proteção do mês",value:fmt(keepFree)}];
@@ -207,7 +208,8 @@ function renderMarket(){
   const totals=$("#marketMonthTotals");if(totals)totals.innerHTML=monthKeys.length?monthKeys.map(m=>'<div class="mini-row"><span>'+monthLabel(m)+'</span><strong>'+money(monthTotals[m])+'</strong></div>').join(""):empty("🧺","Sem compras registradas","Os totais aparecerão conforme você adicionar itens.");
   const shop=$("#shoppingItems");
   if(shop)shop.innerHTML=(state.shoppingList||[]).length?state.shoppingList.map(item=>'<div class="market-item"><label class="shopping-check"><input type="checkbox" data-shopping-check="'+item.id+'" '+(item.checked?"checked":"")+'> <span class="'+(item.checked?"shopping-done":"")+'">'+esc(item.name)+'</span></label><small>'+esc(item.quantity||1)+' '+esc(item.unit||"un.")+(item.brand?" · "+esc(item.brand):"")+'</small><button class="text-button" data-shopping-delete="'+item.id+'">Remover</button></div>').join(""):empty("📝","Lista vazia por enquanto","Adicione o que está faltando em casa.");
-  const count=(state.shoppingList||[]).filter(i=>!i.checked).length;const countEl=$("#shoppingCount");if(countEl)countEl.textContent=count+" item(ns) pendente(s)";\n  const buildBtn=$("#buildShoppingFromHistory");if(buildBtn)buildBtn.disabled=!purchases.length;
+  const count=(state.shoppingList||[]).filter(i=>!i.checked).length;const countEl=$("#shoppingCount");if(countEl)countEl.textContent=count+" item(ns) pendente(s)";
+  const buildBtn=$("#buildShoppingFromHistory");if(buildBtn)buildBtn.disabled=!purchases.length;
 }
 function render(){
   ensureMonthBills(selectedMonth);
