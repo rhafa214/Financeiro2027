@@ -353,7 +353,7 @@ function plannerAIContext(){
   const month=selectedMonth,plan=state.monthlyPlans[month]||{},bills=state.bills.filter(b=>(b.month||b.due?.slice(0,7))===month);
   const movements=state.movements.filter(m=>m.date?.startsWith(month));
   const purchases=state.marketPurchases.filter(p=>p.date?.startsWith(month));
-  return {month,income:plan.amount||0,bills:bills.map(b=>({name:b.name,amount:b.amount,paid:b.paid,due:b.due})),movements:movements.slice(-80),marketPurchases:purchases.slice(-100),goals:state.goals,funds:state.funds,shoppingList:state.shoppingList.filter(i=>(i.month||selectedMonth)===month),events:state.events.filter(e=>e.month===month)};
+  return {month,income:plan.amount||0,bills:bills.map(b=>({name:b.name,amount:b.amount,paid:b.paid,due:b.due,kind:b.kind})),billTemplates:(state.billTemplates||[]).map(b=>({name:b.name,amount:b.amount,dueDay:b.dueDay,recurrence:b.recurrence})),movements:movements.slice(-80),marketPurchases:purchases.slice(-100),goals:state.goals,funds:state.funds,shoppingList:state.shoppingList.filter(i=>(i.month||selectedMonth)===month),events:state.events.filter(e=>e.month===month)};
 }
 function appendChat(role,content,extra={}){
   state.chatMessages=state.chatMessages||[];
@@ -365,24 +365,37 @@ function renderChat(){
   const msgs=state.chatMessages||[];
   el.innerHTML=msgs.map(m=>{
     const user=m.role==="user";
-    const draft=m.movementDraft&&!m.movementDraft.confirmed&&!m.movementDraft.cancelled?'<div class="chat-draft"><div class="draft-kicker">CONFIRA ANTES DE SALVAR</div><strong>'+esc(m.movementDraft.description)+'</strong><div class="draft-details"><span>'+money(m.movementDraft.amount)+'</span><span>'+esc(m.movementDraft.type)+'</span><span>'+dateBR(m.movementDraft.date)+'</span><span>'+esc(m.movementDraft.category)+'</span></div><div class="draft-actions"><button class="button primary" data-confirm-movement="'+m.id+'">✓ Confirmar lançamento</button><button class="button secondary" data-cancel-movement="'+m.id+'">Cancelar</button></div></div>':'';
+    const movementDraft=m.movementDraft&&!m.movementDraft.confirmed&&!m.movementDraft.cancelled;
+    const billDraft=m.billDraft&&!m.billDraft.confirmed&&!m.billDraft.cancelled;
+    const draft=movementDraft?'<div class="chat-draft"><div class="draft-kicker">CONFIRA ANTES DE SALVAR · MOVIMENTAÇÃO</div><strong>'+esc(m.movementDraft.description)+'</strong><div class="draft-details"><span>'+money(m.movementDraft.amount)+'</span><span>'+esc(m.movementDraft.type)+'</span><span>'+dateBR(m.movementDraft.date)+'</span><span>'+esc(m.movementDraft.category)+'</span></div><div class="draft-actions"><button class="button primary" data-confirm-movement="'+m.id+'">✓ Confirmar lançamento</button><button class="button secondary" data-cancel-movement="'+m.id+'">Cancelar</button></div></div>':billDraft?'<div class="chat-draft bill-draft"><div class="draft-kicker">CONTA FUTURA · AINDA NÃO PAGA</div><strong>'+esc(m.billDraft.name)+'</strong><div class="draft-details"><span>'+money(m.billDraft.amount)+'</span><span>Vence '+dateBR(m.billDraft.due)+'</span><span>'+esc(m.billDraft.kind==="installment"?"Parcelamento":m.billDraft.kind==="variable"?"Variável":"Conta")+'</span></div><div class="draft-actions"><button class="button primary" data-confirm-bill="'+m.id+'">＋ Adicionar às contas</button><button class="button secondary" data-cancel-bill="'+m.id+'">Cancelar</button></div></div>':'';
     return '<article class="chat-message '+(user?"user":"assistant")+'"><span class="chat-avatar">'+(user?"👤":"✧")+'</span><div class="chat-bubble"><strong>'+(user?"Você":"Assistente financeiro")+'</strong><p>'+esc(m.content).replace(/\n/g,"<br>")+'</p>'+draft+'</div></article>';
   }).join("");
   el.scrollTop=el.scrollHeight;
 }
 $("#chatMessages").addEventListener("click",e=>{
-  const confirmButton=e.target.closest("[data-confirm-movement]"),cancelButton=e.target.closest("[data-cancel-movement]");
-  const button=confirmButton||cancelButton;if(!button)return;
-  const message=(state.chatMessages||[]).find(m=>m.id===button.dataset.confirmMovement||m.id===button.dataset.cancelMovement);
-  if(!message?.movementDraft||message.movementDraft.confirmed||message.movementDraft.cancelled)return;
-  if(confirmButton){
+  const confirmMovement=e.target.closest("[data-confirm-movement]"),cancelMovement=e.target.closest("[data-cancel-movement]");
+  const confirmBill=e.target.closest("[data-confirm-bill]"),cancelBill=e.target.closest("[data-cancel-bill]");
+  const button=confirmMovement||cancelMovement||confirmBill||cancelBill;if(!button)return;
+  const id=button.dataset.confirmMovement||button.dataset.cancelMovement||button.dataset.confirmBill||button.dataset.cancelBill;
+  const message=(state.chatMessages||[]).find(m=>m.id===id);
+  if(!message)return;
+  if(confirmMovement&&message.movementDraft&&!message.movementDraft.confirmed&&!message.movementDraft.cancelled){
     const d=message.movementDraft;
     state.movements.unshift({id:crypto.randomUUID(),description:d.description,type:d.type,amount:Number(d.amount),category:d.category,date:d.date,member:state.memberName,createdAt:new Date().toISOString(),source:"chat"});
-    message.movementDraft.confirmed=true;
-    appendChat("assistant","Lançamento confirmado e salvo! Você pode encontrá-lo em Movimentações.");
-    toast("Lançamento adicionado às movimentações.");
-  }else{
-    message.movementDraft.cancelled=true;saveState();renderChat();toast("Rascunho descartado. Nada foi lançado.");
+    message.movementDraft.confirmed=true;saveState();appendChat("assistant","Lançamento confirmado e salvo! Você pode encontrá-lo em Movimentações.");toast("Lançamento adicionado às movimentações.");return;
+  }
+  if(confirmBill&&message.billDraft&&!message.billDraft.confirmed&&!message.billDraft.cancelled){
+    const d=message.billDraft,month=d.due.slice(0,7);
+    if(d.recurrence==="monthly"){
+      const template={id:crypto.randomUUID(),name:d.name,amount:Number(d.amount),dueDay:Number(d.due.slice(8,10)),startMonth:month,member:state.memberName,kind:d.kind||"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0};
+      state.billTemplates.push(template);ensureMonthBills(month);
+    }else{
+      state.bills.push({id:crypto.randomUUID(),name:d.name,amount:Number(d.amount),member:state.memberName,kind:d.kind||"fixed",month,due:d.due,paid:false,recurring:false,source:"chat"});
+    }
+    message.billDraft.confirmed=true;selectedMonth=month;saveState();appendChat("assistant",d.recurrence==="monthly"?"Conta recorrente adicionada! Ela aparecerá nos próximos meses também.":"Conta futura adicionada às Contas e compromissos como pendente. Ela não foi marcada como paga.");toast("Conta futura cadastrada.");return;
+  }
+  if((cancelMovement&&message.movementDraft&&!message.movementDraft.confirmed&&!message.movementDraft.cancelled)||(cancelBill&&message.billDraft&&!message.billDraft.confirmed&&!message.billDraft.cancelled)){
+    if(message.movementDraft)message.movementDraft.cancelled=true;if(message.billDraft)message.billDraft.cancelled=true;saveState();renderChat();toast("Rascunho descartado. Nada foi cadastrado.");
   }
 });
 $("#chatForm").addEventListener("submit",async e=>{
@@ -399,6 +412,13 @@ $("#chatForm").addEventListener("submit",async e=>{
       if(!validTypes.includes(d.type)||!Number.isFinite(amount)||amount<=0||!String(d.description||"").trim())throw new Error("Não consegui identificar com segurança o tipo, a descrição ou o valor. Tente escrever novamente.");
       const movement={description:String(d.description).slice(0,100),type:d.type,amount,category:validCategories.includes(d.category)?d.category:(d.type==="receita"?"Renda":"Outros"),date};
       appendChat("assistant","Preparei este lançamento com base no que você escreveu. Confira os dados; nada será registrado até sua confirmação.",{movementDraft:movement});
+    }else if(result?.type==="create_bill"){
+      const d=result.bill||{},due=String(d.due||"");
+      const amount=Number(d.amount),kind=["fixed","variable","installment"].includes(d.kind)?d.kind:"fixed";
+      const validDate=/^\d{4}-\d{2}-\d{2}$/.test(due)&&!Number.isNaN(new Date(due+"T12:00:00").getTime());
+      if(!String(d.name||"").trim()||!Number.isFinite(amount)||amount<=0||!validDate)throw new Error("Para cadastrar a conta futura, preciso de nome, valor e data de vencimento válidos.");
+      const bill={name:String(d.name).slice(0,100),amount,due,kind,recurrence:d.recurrence==="monthly"?"monthly":"once"};
+      appendChat("assistant","Identifiquei uma conta que ainda vai vencer. Confira os dados; ela só será adicionada depois da sua confirmação.",{billDraft:bill});
     }else appendChat("assistant",result?.text||"Não consegui interpretar a resposta. Pode tentar de outro jeito?");
   }catch(err){appendChat("assistant","Não consegui responder agora: "+(err.message||"verifique sua conexão e a configuração da IA."));}
   finally{send.disabled=false;send.textContent="Enviar";}
