@@ -353,7 +353,7 @@ function plannerAIContext(){
   const month=selectedMonth,plan=state.monthlyPlans[month]||{},bills=state.bills.filter(b=>(b.month||b.due?.slice(0,7))===month);
   const movements=state.movements.filter(m=>m.date?.startsWith(month));
   const purchases=state.marketPurchases.filter(p=>p.date?.startsWith(month));
-  return {month,income:plan.amount||0,bills:bills.map(b=>({name:b.name,amount:b.amount,paid:b.paid,due:b.due,kind:b.kind})),billTemplates:(state.billTemplates||[]).map(b=>({name:b.name,amount:b.amount,dueDay:b.dueDay,recurrence:b.recurrence})),movements:movements.slice(-80),marketPurchases:purchases.slice(-100),goals:state.goals,funds:state.funds,shoppingList:state.shoppingList.filter(i=>(i.month||selectedMonth)===month),events:state.events.filter(e=>e.month===month)};
+  return {month,income:plan.amount||0,bills:bills.map(b=>({name:b.name,amount:b.amount,paid:b.paid,due:b.due,kind:b.kind})),billTemplates:(state.billTemplates||[]).map(b=>({name:b.name,amount:b.amount,dueDay:b.dueDay,recurrence:b.recurrence})),movements:movements.slice(-30),marketPurchases:purchases.slice(-30),goals:state.goals,funds:state.funds,shoppingList:state.shoppingList.filter(i=>(i.month||selectedMonth)===month),events:state.events.filter(e=>e.month===month)};
 }
 function appendChat(role,content,extra={}){
   state.chatMessages=state.chatMessages||[];
@@ -370,7 +370,8 @@ function renderChat(){
     const draft=movementDraft?'<div class="chat-draft"><div class="draft-kicker">CONFIRA ANTES DE SALVAR · MOVIMENTAÇÃO</div><strong>'+esc(m.movementDraft.description)+'</strong><div class="draft-details"><span>'+money(m.movementDraft.amount)+'</span><span>'+esc(m.movementDraft.type)+'</span><span>'+dateBR(m.movementDraft.date)+'</span><span>'+esc(m.movementDraft.category)+'</span></div><div class="draft-actions"><button class="button primary" data-confirm-movement="'+m.id+'">✓ Confirmar lançamento</button><button class="button secondary" data-cancel-movement="'+m.id+'">Cancelar</button></div></div>':billDraft?'<div class="chat-draft bill-draft"><div class="draft-kicker">CONTA FUTURA · AINDA NÃO PAGA</div><strong>'+esc(m.billDraft.name)+'</strong><div class="draft-details"><span>'+money(m.billDraft.amount)+'</span><span>Vence '+dateBR(m.billDraft.due)+'</span><span>'+esc(m.billDraft.kind==="installment"?"Parcelamento":m.billDraft.kind==="variable"?"Variável":"Conta")+'</span></div><div class="draft-actions"><button class="button primary" data-confirm-bill="'+m.id+'">＋ Adicionar às contas</button><button class="button secondary" data-cancel-bill="'+m.id+'">Cancelar</button></div></div>':'';
     return '<article class="chat-message '+(user?"user":"assistant")+'"><span class="chat-avatar">'+(user?"👤":"✧")+'</span><div class="chat-bubble"><strong>'+(user?"Você":"Assistente financeiro")+'</strong><p>'+esc(m.content).replace(/\n/g,"<br>")+'</p>'+draft+'</div></article>';
   }).join("");
-  el.scrollTop=el.scrollHeight;
+  const suggestions=$(".chat-suggestions");if(suggestions)suggestions.hidden=msgs.some(m=>m.role==="user");
+  requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});
 }
 $("#chatMessages").addEventListener("click",e=>{
   const confirmMovement=e.target.closest("[data-confirm-movement]"),cancelMovement=e.target.closest("[data-cancel-movement]");
@@ -402,6 +403,8 @@ $("#chatForm").addEventListener("submit",async e=>{
   e.preventDefault();const input=$("#chatInput"),send=e.currentTarget.querySelector("button"),message=input.value.trim();
   if(!message)return;
   appendChat("user",message);input.value="";send.disabled=true;send.innerHTML='<span class="chat-send-spinner"></span> Pensando';
+  const typing=document.createElement("article");typing.className="chat-message assistant chat-typing";typing.innerHTML='<span class="chat-avatar">✧</span><div class="chat-bubble"><strong>Assistente financeiro</strong><p><span class="typing-dots">Estou analisando sua mensagem</span></p></div>';$("#chatMessages").append(typing);$("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;
+  const status=$("#aiStatus");if(status)status.textContent="✧ Analisando sua mensagem e os dados do planner…";
   try{
     if(!window.askFinanceAI)throw new Error("A IA ainda não está habilitada no Firebase. Ative Firebase AI Logic no console e recarregue o planner.");
     const result=await window.askFinanceAI(message,plannerAIContext(),(state.chatMessages||[]).slice(-8));
@@ -420,8 +423,8 @@ $("#chatForm").addEventListener("submit",async e=>{
       const bill={name:String(d.name).slice(0,100),amount,due,kind,recurrence:d.recurrence==="monthly"?"monthly":"once"};
       appendChat("assistant","Identifiquei uma conta que ainda vai vencer. Confira os dados; ela só será adicionada depois da sua confirmação.",{billDraft:bill});
     }else appendChat("assistant",result?.text||"Não consegui interpretar a resposta. Pode tentar de outro jeito?");
-  }catch(err){appendChat("assistant","Não consegui responder agora: "+(err.message||"verifique sua conexão e a configuração da IA."));}
-  finally{send.disabled=false;send.textContent="Enviar";}
+  }catch(err){appendChat("assistant",err.message||"Não consegui responder agora. Verifique sua conexão e tente novamente.");}
+  finally{typing.remove();send.disabled=false;send.innerHTML='Enviar <span>➤</span>';if(status)status.textContent="✧ IA conectada ao Firebase AI Logic. Se uma resposta for interrompida, tente novamente em alguns instantes.";input.focus();}
 });
 $(".chat-suggestions")?.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#chatInput").value=b.textContent;$("#chatForm").requestSubmit()});
 renderChat();
