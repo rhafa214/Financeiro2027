@@ -355,25 +355,51 @@ function plannerAIContext(){
   const purchases=state.marketPurchases.filter(p=>p.date?.startsWith(month));
   return {month,income:plan.amount||0,bills:bills.map(b=>({name:b.name,amount:b.amount,paid:b.paid,due:b.due})),movements:movements.slice(-80),marketPurchases:purchases.slice(-100),goals:state.goals,funds:state.funds,shoppingList:state.shoppingList.filter(i=>(i.month||selectedMonth)===month),events:state.events.filter(e=>e.month===month)};
 }
-function appendChat(role,content){
+function appendChat(role,content,extra={}){
   state.chatMessages=state.chatMessages||[];
-  state.chatMessages.push({id:crypto.randomUUID(),role,content,at:new Date().toISOString()});
+  state.chatMessages.push({id:crypto.randomUUID(),role,content,at:new Date().toISOString(),...extra});
   state.chatMessages=state.chatMessages.slice(-30);saveState();renderChat();
 }
 function renderChat(){
   const el=$("#chatMessages");if(!el)return;
   const msgs=state.chatMessages||[];
-  el.innerHTML=msgs.map(m=>'<div class="chat-message '+(m.role==="user"?"user":"assistant")+'"><span class="chat-avatar">'+(m.role==="user"?"👤":"✧")+'</span><div><strong>'+(m.role==="user"?"Você":"Assistente financeiro")+'</strong><p>'+esc(m.content).replace(/\n/g,"<br>")+'</p></div></div>').join("");
+  el.innerHTML=msgs.map(m=>{
+    const user=m.role==="user";
+    const draft=m.movementDraft&&!m.movementDraft.confirmed&&!m.movementDraft.cancelled?'<div class="chat-draft"><div class="draft-kicker">CONFIRA ANTES DE SALVAR</div><strong>'+esc(m.movementDraft.description)+'</strong><div class="draft-details"><span>'+money(m.movementDraft.amount)+'</span><span>'+esc(m.movementDraft.type)+'</span><span>'+dateBR(m.movementDraft.date)+'</span><span>'+esc(m.movementDraft.category)+'</span></div><div class="draft-actions"><button class="button primary" data-confirm-movement="'+m.id+'">✓ Confirmar lançamento</button><button class="button secondary" data-cancel-movement="'+m.id+'">Cancelar</button></div></div>':'';
+    return '<article class="chat-message '+(user?"user":"assistant")+'"><span class="chat-avatar">'+(user?"👤":"✧")+'</span><div class="chat-bubble"><strong>'+(user?"Você":"Assistente financeiro")+'</strong><p>'+esc(m.content).replace(/\n/g,"<br>")+'</p>'+draft+'</div></article>';
+  }).join("");
   el.scrollTop=el.scrollHeight;
 }
+$("#chatMessages").addEventListener("click",e=>{
+  const confirmButton=e.target.closest("[data-confirm-movement]"),cancelButton=e.target.closest("[data-cancel-movement]");
+  const button=confirmButton||cancelButton;if(!button)return;
+  const message=(state.chatMessages||[]).find(m=>m.id===button.dataset.confirmMovement||m.id===button.dataset.cancelMovement);
+  if(!message?.movementDraft||message.movementDraft.confirmed||message.movementDraft.cancelled)return;
+  if(confirmButton){
+    const d=message.movementDraft;
+    state.movements.unshift({id:crypto.randomUUID(),description:d.description,type:d.type,amount:Number(d.amount),category:d.category,date:d.date,member:state.memberName,createdAt:new Date().toISOString(),source:"chat"});
+    message.movementDraft.confirmed=true;
+    appendChat("assistant","Lançamento confirmado e salvo! Você pode encontrá-lo em Movimentações.");
+    toast("Lançamento adicionado às movimentações.");
+  }else{
+    message.movementDraft.cancelled=true;saveState();renderChat();toast("Rascunho descartado. Nada foi lançado.");
+  }
+});
 $("#chatForm").addEventListener("submit",async e=>{
   e.preventDefault();const input=$("#chatInput"),send=e.currentTarget.querySelector("button"),message=input.value.trim();
   if(!message)return;
-  appendChat("user",message);input.value="";send.disabled=true;send.textContent="Pensando…";
+  appendChat("user",message);input.value="";send.disabled=true;send.innerHTML='<span class="chat-send-spinner"></span> Pensando';
   try{
     if(!window.askFinanceAI)throw new Error("A IA ainda não está habilitada no Firebase. Ative Firebase AI Logic no console e recarregue o planner.");
-    const answer=await window.askFinanceAI(message,plannerAIContext(),(state.chatMessages||[]).slice(-8));
-    appendChat("assistant",answer);
+    const result=await window.askFinanceAI(message,plannerAIContext(),(state.chatMessages||[]).slice(-8));
+    if(result?.type==="create_movement"){
+      const d=result.movement||{};
+      const validTypes=["despesa","receita"],validCategories=["Alimentação","Moradia","Transporte","Mercado","Educação","Saúde","Lazer","Renda","Outros"];
+      const amount=Number(d.amount),date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||"")?d.date:today;
+      if(!validTypes.includes(d.type)||!Number.isFinite(amount)||amount<=0||!String(d.description||"").trim())throw new Error("Não consegui identificar com segurança o tipo, a descrição ou o valor. Tente escrever novamente.");
+      const movement={description:String(d.description).slice(0,100),type:d.type,amount,category:validCategories.includes(d.category)?d.category:(d.type==="receita"?"Renda":"Outros"),date};
+      appendChat("assistant","Preparei este lançamento com base no que você escreveu. Confira os dados; nada será registrado até sua confirmação.",{movementDraft:movement});
+    }else appendChat("assistant",result?.text||"Não consegui interpretar a resposta. Pode tentar de outro jeito?");
   }catch(err){appendChat("assistant","Não consegui responder agora: "+(err.message||"verifique sua conexão e a configuração da IA."));}
   finally{send.disabled=false;send.textContent="Enviar";}
 });
