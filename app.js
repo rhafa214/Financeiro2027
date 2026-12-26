@@ -1,14 +1,77 @@
 const DB_KEY = "planner-familiar-v1";
 const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
+const $ = (s) => [...document.querySelectorAll(s)];
 const localISO = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = localISO();
-let selectedMonth = today.slice(0,7);
-let state = loadState();
 
-function blankState(){return {familyName:"Nossa família",memberName:"Você",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[]}}
-function loadState(){try{const saved=JSON.parse(localStorage.getItem(DB_KEY)||"{}");return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{}}}catch{return blankState()}}
-function saveState(){localStorage.setItem(DB_KEY,JSON.stringify(state));render();$("#syncText").textContent="Salvo neste dispositivo";$("#syncDetail").textContent="Aguardando sincronização na nuvem";}
+function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],events:[]}}
+function seededState(){
+  const monthlyPlans={};
+  for(let month=1;month<=12;month++){
+    const key=`2027-${String(month).padStart(2,"0")}`;
+    monthlyPlans[key]=month===1
+      ? {amount:5985,date:"2027-01-08",note:"Prévia líquida de janeiro. O 1/3 de férias foi estimado em R$ 2.400 e alguns quebrados, com pagamento previsto junto em 08/01; mantido à parte porque o valor exato ainda não foi confirmado. Não inclui renda de afiliados pendente nem 13º."}
+      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável; internet R$ 99 até dia 15 (R$ 130 após)."};
+  }
+  return {
+    ...blankState(),
+    familyName:"Nossa família",
+    memberName:"Você",
+    defaultMonth:"2027-01",
+    monthlyPlans,
+    billTemplates:[
+      {id:"seed-rent-jan-may",name:"Aluguel",amount:1500,dueDay:null,startMonth:"2027-01",endMonth:"2027-05",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-rent-jun-on",name:"Aluguel",amount:1570,dueDay:null,startMonth:"2027-06",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-car-finance",name:"Financiamento do Corsa",amount:537.41,dueDay:8,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-lawyer",name:"Advogado — parcela",amount:270,dueDay:null,startMonth:"2027-01",member:"Família",kind:"installment",recurrence:"monthly",installmentCurrent:1,installmentTotal:6},
+      {id:"seed-internet",name:"Internet (R$ 99 até dia 15; R$ 130 após)",amount:99,dueDay:15,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-energy",name:"Energia — estimativa baseada em dez/26",amount:227.16,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-water",name:"Água — valor variável",amount:0,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-dog-food",name:"Ração dos cães — previsão R$ 150 a R$ 200",amount:175,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-laser",name:"Depilação a laser — Ana",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0}
+    ],
+    goals:[
+      {id:"seed-goal-car",name:"Kit de comando do Corsa (antes da próxima viagem)",target:1700,saved:0,member:"Família"},
+      {id:"seed-goal-nordeste",name:"Viagem do casamento + aniversário do Isaac",target:0,saved:0,member:"Família"},
+      {id:"seed-goal-aparecida",name:"Viagem a Aparecida — dezembro",target:0,saved:0,member:"Família"},
+      {id:"seed-goal-christmas",name:"Natal 2027 — presentes e confraternização",target:0,saved:0,member:"Família"},
+      {id:"seed-goal-reserve",name:"Reserva para imprevistos",target:0,saved:0,member:"Família"}
+    ],
+    events:[
+      {id:"seed-cecilia-birthday",title:"Aniversário da Cecília",month:"2027-01",dateLabel:"Janeiro de 2027 · dia a confirmar",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
+      {id:"seed-isaac-birthday",title:"Aniversário do Isaac",month:"2027-08",dateLabel:"Agosto de 2027 · dia a confirmar",details:"Ideia de combinar a comemoração com a viagem para o casamento de um amigo no Nordeste.",type:"birthday"},
+      {id:"seed-wedding-trip",title:"Viagem para casamento no Nordeste",month:"2027-08",dateLabel:"Por volta de 20/08/2027 · data aproximada",details:"Casamento de um amigo em outro estado do Nordeste. Confirmar data, deslocamento e orçamento; considerar combinar com o aniversário do Isaac.",type:"trip",approximate:true},
+      {id:"seed-aparecida-trip",title:"Viagem a Aparecida",month:"2027-12",dateLabel:"10 a 12/12/2027",details:"Viagem em família. Considerar o dia 13/12 para retorno/descanso e uma possível parada na praia somente se couber no orçamento.",type:"trip"},
+      {id:"seed-christmas",title:"Natal em família",month:"2027-12",dateLabel:"Dezembro de 2027",details:"Guardar aos poucos para presentes das crianças, churrasco e confraternização.",type:"family"}
+    ]
+  };
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(DB_KEY);
+    if(!raw)return seededState();
+    const saved=JSON.parse(raw)||{};
+    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.receipts||[]).length||(saved.events||[]).length;
+    if(!hasContent)return {...seededState(),familyName:saved.familyName||"Nossa família",memberName:saved.memberName||"Você"};
+    return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{},events:saved.events||[]};
+  }catch{return seededState()}
+}
+let state = loadState();
+let selectedMonth = state.defaultMonth || today.slice(0,7);
+window.getPlannerState=()=>state;
+window.applyPlannerCloudState=(remote)=>{
+  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[]};
+  selectedMonth=state.defaultMonth||selectedMonth;
+  localStorage.setItem(DB_KEY,JSON.stringify(state));
+  render();
+};
+function saveState(){
+  localStorage.setItem(DB_KEY,JSON.stringify(state));
+  render();
+  if(window.plannerCloud?.queueSave)window.plannerCloud.queueSave(state);
+  $("#syncText").textContent="Salvo neste dispositivo";
+  $("#syncDetail").textContent="Sincronizando alterações…";
+}
 function money(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function dateBR(v){if(!v)return "";return new Date(v+"T12:00:00").toLocaleDateString("pt-BR")}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
@@ -44,10 +107,15 @@ $("#goalForm").addEventListener("submit",e=>{e.preventDefault();const f=e.curren
 function monthLabel(month){const [y,m]=month.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}
 function monthDiff(a,b){const [ay,am]=a.split("-").map(Number),[by,bm]=b.split("-").map(Number);return (by-ay)*12+bm-am}
 function ensureMonthBills(month){
-  state.billTemplates.forEach(t=>{const diff=monthDiff(t.startMonth,month);if(diff<0)return;if(t.kind==="installment"&&t.installmentTotal&&t.installmentCurrent+diff>t.installmentTotal)return;
-    const id=`${t.id}-${month}`;if(state.bills.some(b=>b.id===id))return;
-    const day=Math.min(t.dueDay,new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate());
-    state.bills.push({id,templateId:t.id,name:t.name,amount:t.amount,member:t.member,kind:t.kind,month,due:`${month}-${String(day).padStart(2,"0")}`,paid:false,installmentNumber:t.kind==="installment"?t.installmentCurrent+diff:null,installmentTotal:t.installmentTotal||null,recurring:true});
+  state.billTemplates.forEach(t=>{
+    const diff=monthDiff(t.startMonth,month);
+    if(diff<0||(t.endMonth&&month>t.endMonth))return;
+    if(t.kind==="installment"&&t.installmentTotal&&t.installmentCurrent+diff>t.installmentTotal)return;
+    const id=`${t.id}-${month}`;
+    if(state.bills.some(b=>b.id===id))return;
+    const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
+    const day=t.dueDay?Math.min(t.dueDay,lastDay):null;
+    state.bills.push({id,templateId:t.id,name:t.name,amount:t.amount,member:t.member,kind:t.kind,month,due:day?`${month}-${String(day).padStart(2,"0")}`:null,paid:false,installmentNumber:t.kind==="installment"?t.installmentCurrent+diff:null,installmentTotal:t.installmentTotal||null,recurring:true});
   });
 }
 function render(){
@@ -56,13 +124,15 @@ function render(){
   $("#incomeValue").textContent=money(income);$("#expenseValue").textContent=money(expense);$("#balanceValue").textContent=money(income-expense);$("#countValue").textContent=ms.length;
   $("#familyNameSide").textContent=$("#familyNameCard").textContent=state.familyName;$("#familyNameInput").value=state.familyName;$("#memberNameInput").value=state.memberName;$("#currentMember").textContent=state.memberName;$("#movementMember").value=$("#billMember").value=$("#goalMember").value=state.memberName;
   const plan=state.monthlyPlans[selectedMonth]||{};const monthBills=state.bills.filter(b=>(b.month||b.due?.slice(0,7))===selectedMonth);const total=monthBills.reduce((a,b)=>a+b.amount,0),paid=monthBills.filter(b=>b.paid).reduce((a,b)=>a+b.amount,0),pending=total-paid;const projected=Number(plan.amount||0)-total;const pct=plan.amount?Math.min(100,total/plan.amount*100):0;
-  $("#planMonthTitle").textContent=`Planejamento de ${monthLabel(selectedMonth)}`;$("#plannedIncomeValue").textContent=money(plan.amount||0);$("#plannedIncomeDate").textContent=plan.received?`✅ Recebido${plan.date?` em ${dateBR(plan.date)}`:""}`:plan.date?`Previsto para ${dateBR(plan.date)}`:"Data de recebimento não definida";$("#markIncomeReceived").textContent=plan.received?"↶ Voltar para previsto":"✓ Marcar recebido";$("#projectedRemainder").textContent=money(projected);$("#plannedBillsValue").textContent=money(total);$("#planBillsCaption").textContent=monthBills.length?`${monthBills.length} compromisso(s) previsto(s)`:"Cadastre suas contas para calcular";$("#commitmentBar").style.width=`${pct}%`;$("#commitmentCaption").textContent=plan.amount?`${pct.toFixed(0)}% do salário previsto já está comprometido.`:"Adicione o salário previsto para acompanhar o comprometimento.";
+  $("#planMonthTitle").textContent=`Planejamento de ${monthLabel(selectedMonth)}`;$("#plannedIncomeValue").textContent=money(plan.amount||0);$("#plannedIncomeDate").textContent=plan.received?`✅ Recebido${plan.date?` em ${dateBR(plan.date)}`:""}`:plan.date?`Previsto para ${dateBR(plan.date)}`:"Data de recebimento não definida";$("#planIncomeNote").textContent=plan.note||"";$("#markIncomeReceived").textContent=plan.received?"↶ Voltar para previsto":"✓ Marcar recebido";$("#projectedRemainder").textContent=money(projected);$("#plannedBillsValue").textContent=money(total);$("#planBillsCaption").textContent=monthBills.length?`${monthBills.length} compromisso(s) previsto(s)`:"Cadastre suas contas para calcular";$("#commitmentBar").style.width=`${pct}%`;$("#commitmentCaption").textContent=plan.amount?`${pct.toFixed(0)}% do salário previsto já está comprometido.`:"Adicione o salário previsto para acompanhar o comprometimento.";
   $("#billsMonth").value=selectedMonth;$("#monthBillsTotal").textContent=money(total);$("#monthBillsPaid").textContent=money(paid);$("#monthBillsPending").textContent=money(pending);
   const recent=state.movements.slice(0,5);$("#recentList").innerHTML=recent.length?recent.map(m=>movementHTML(m)).join(""):empty("🧾","Nenhuma movimentação ainda","Quando alguém da família registrar algo, aparecerá aqui.");
   const q=$("#movementSearch")?.value||"";const typ=$("#typeFilter")?.value||"todos";const filtered=state.movements.filter(m=>(typ==="todos"||m.type===typ)&&(`${m.description} ${m.category}`).toLowerCase().includes(q.toLowerCase()));$("#movementList").innerHTML=filtered.length?filtered.map(m=>movementHTML(m,true)).join(""):empty("🧾","Nada encontrado","Adicione um lançamento ou ajuste a busca.");
-  $("#billList").innerHTML=monthBills.length?monthBills.sort((a,b)=>a.due.localeCompare(b.due)).map(b=>{const last=b.kind==="installment"&&b.installmentTotal&&b.installmentTotal-b.installmentNumber<=2;const cls=b.paid?"is-paid":last?"kind-last":`kind-${b.kind||"fixed"}`;const kind=b.kind==="installment"?`Parcela ${b.installmentNumber}/${b.installmentTotal||"?"}`:b.kind==="variable"?"Variável":"Fixa";return `<div class="bill-row ${cls}"><div class="movement-icon">${b.kind==="installment"?"🧾":b.kind==="variable"?"💡":"📅"}</div><div class="movement-main"><strong>${esc(b.name)}</strong><div class="bill-meta"><span class="bill-tag">${kind}</span><span class="bill-status">Vence ${dateBR(b.due)} · ${b.paid?"Pago":"Pendente"}</span></div><small>Registrado por ${esc(b.member||"Você")}${b.recurring?" · Repete todo mês":""}</small></div><strong class="movement-amount">${money(b.amount)}</strong>${b.kind==="variable"?`<button class="text-button" data-edit-bill="${b.id}">Ajustar</button>`:""}<button class="text-button" data-paid="${b.id}">${b.paid?"Desfazer":"Marcar pago"}</button></div>`}).join(""):empty("📅","Nenhuma conta neste mês","Adicione aluguel, energia, internet ou outros compromissos.");
+  $("#billList").innerHTML=monthBills.length?monthBills.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).map(b=>{const last=b.kind==="installment"&&b.installmentTotal&&b.installmentTotal-b.installmentNumber<=2;const cls=b.paid?"is-paid":last?"kind-last":`kind-${b.kind||"fixed"}`;const kind=b.kind==="installment"?`Parcela ${b.installmentNumber}/${b.installmentTotal||"?"}`:b.kind==="variable"?"Variável":"Fixa";return `<div class="bill-row ${cls}"><div class="movement-icon">${b.kind==="installment"?"🧾":b.kind==="variable"?"💡":"📅"}</div><div class="movement-main"><strong>${esc(b.name)}</strong><div class="bill-meta"><span class="bill-tag">${kind}</span><span class="bill-status">${b.due?`Vence ${dateBR(b.due)}`:"Vencimento a confirmar"} · ${b.paid?"Pago":"Pendente"}</span></div><small>Registrado por ${esc(b.member||"Você")}${b.recurring?" · Repete todo mês":""}</small></div><strong class="movement-amount">${money(b.amount)}</strong>${b.kind==="variable"?`<button class="text-button" data-edit-bill="${b.id}">Ajustar</button>`:""}<button class="text-button" data-paid="${b.id}">${b.paid?"Desfazer":"Marcar pago"}</button></div>`}).join(""):empty("📅","Nenhuma conta neste mês","Adicione aluguel, energia, internet ou outros compromissos.");
   $("#goalList").innerHTML=state.goals.length?state.goals.map(g=>{let p=g.target?Math.min(100,g.saved/g.target*100):0;return `<article class="goal-card"><h3>🌱 ${esc(g.name)}</h3><div class="goal-meta"><span>${money(g.saved)} guardados</span><span>${p.toFixed(0)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><div class="goal-meta"><span>Meta: ${money(g.target)}</span><span>Por ${esc(g.member)}</span></div></article>`}).join(""):empty("🌱","Vamos plantar nossos primeiros planos?","Crie uma meta para começar.");
   $("#receiptList").innerHTML=state.receipts.length?state.receipts.map(r=>`<div class="receipt-row"><div class="movement-icon">🧾</div><div class="movement-main"><strong>${esc(r.name)}</strong><small>${dateBR(r.date)} · ${esc(r.status)}</small></div></div>`).join(""):empty("🛍️","Nenhuma nota adicionada","Suas compras aparecerão aqui.");
+  const events=(state.events||[]).slice().sort((a,b)=>(a.month||"").localeCompare(b.month||""));
+  $("#agendaList").innerHTML=events.length?events.map(ev=>`<article class="agenda-item"><div class="agenda-date">${esc(ev.dateLabel||ev.month||"A definir")}</div><div><h3>${ev.type==="birthday"?"🎂":ev.type==="trip"?"🧳":"🎄"} ${esc(ev.title)}</h3><p>${esc(ev.details)}</p>${ev.approximate?"<small>Data aproximada — confirmar antes de reservar.</small>":""}</div></article>`).join(""):empty("🗓️","Nenhuma data cadastrada","Adicione os próximos compromissos da família.");
 }
 function movementHTML(m,actions=false){return `<div class="movement-row"><div class="movement-icon">${m.type==="receita"?"↗":"↙"}</div><div class="movement-main"><strong>${esc(m.description)}</strong><small>${esc(m.category)} · ${dateBR(m.date)} · ${esc(m.member)}</small></div><strong class="movement-amount ${m.type==="receita"?"positive":"negative"}">${m.type==="receita"?"+":"−"} ${money(m.amount)}</strong>${actions?`<button class="text-button" data-delete="${m.id}" title="Excluir">Excluir</button>`:""}</div>`}
 function empty(icon,title,desc){return `<div class="empty-state"><span>${icon}</span><strong>${title}</strong><p>${desc}</p></div>`}
