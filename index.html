@@ -18,6 +18,62 @@
   
 .month-planner{margin:24px 0 18px;background:linear-gradient(120deg,#fff 0%,#f2f5ed 100%)}.plan-income{display:grid;grid-template-columns:1fr 1fr;gap:12px}.plan-income>div{background:#f7f3ea;border-radius:14px;padding:16px}.plan-income span,.plan-income small{display:block;color:var(--muted);font-size:11px}.plan-income strong{display:block;font:800 23px Manrope;margin:8px 0 4px}.plan-balance{background:#eaf1e8!important}.plan-progress{margin-top:17px}.plan-progress>div:first-child{display:flex;justify-content:space-between;font-size:11px}.plan-progress .progress-track{margin:9px 0 5px}.plan-progress small{font-size:10px;color:var(--muted)}.month-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.month-switch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.month-switch label{font-size:11px;font-weight:800;display:flex;align-items:center;gap:10px}.month-switch input{width:auto}.bill-summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.bill-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:10px;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}.bill-row{border-left:4px solid #8da7c4;padding-left:10px}.bill-row.kind-variable{border-left-color:#9b82b7}.bill-row.kind-installment{border-left-color:#d49a5b}.bill-row.kind-last{border-left-color:#6eaa79}.bill-row.is-paid{opacity:.62}.bill-row .text-button{white-space:nowrap}.bill-row .bill-status{font-size:10px;color:var(--muted)}.bill-row .bill-meta{display:flex;gap:8px;flex-wrap:wrap}.bill-row .bill-tag{font-size:9px;border-radius:20px;padding:3px 7px;background:#edf2eb;color:#4e6654}.bill-row.kind-variable .bill-tag{background:#f0eaf5;color:#735b8c}.bill-row.kind-installment .bill-tag{background:#fbefdf;color:#98642d}.bill-row.kind-last .bill-tag{background:#e7f2e8;color:#477c50}
 @media(max-width:680px){.plan-income{grid-template-columns:1fr 1fr}.plan-income strong{font-size:18px}.bill-summary-grid{grid-template-columns:1fr}.month-switch{gap:6px}.month-switch label{flex-direction:column;align-items:flex-start}.bill-row{align-items:flex-start}.bill-row .movement-amount{font-size:11px}}
+
+/* Navegação móvel: oito destinos em grade, incluindo Configurações */
+@media(max-width:680px){
+  .sidebar{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:3px;
+    height:calc(120px + env(safe-area-inset-bottom));
+    min-height:0;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  .nav-list,.sidebar-bottom{display:contents}
+  .sync-status{display:none!important}
+  .nav-item,.sidebar-bottom>.nav-item{
+    min-width:0;
+    width:100%;
+    height:100%;
+    padding:5px 2px;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    text-align:center;
+    white-space:normal;
+    line-height:1.05;
+    font-size:19px;
+  }
+  .nav-item span{
+    display:block;
+    flex:0 1 auto;
+    min-width:0;
+    max-width:100%;
+    font-size:10px;
+    line-height:1.1;
+    overflow-wrap:anywhere;
+  }
+  .nav-item em{display:none}
+  .main{padding:20px 14px calc(150px + env(safe-area-inset-bottom))}
+  .topbar{align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .top-actions{gap:7px}
+  .connection-pill{max-width:155px;white-space:normal;text-align:center}
+  .section-heading{flex-wrap:wrap}
+  .section-heading .button{max-width:100%}
+  .toast{bottom:calc(132px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .nav-item span{font-size:9px}
+  .main{padding-left:11px;padding-right:11px}
+  .welcome-art{font-size:52px}
+  .connection-pill{font-size:8px}
+}
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
