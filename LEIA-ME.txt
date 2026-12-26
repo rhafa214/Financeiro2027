@@ -43,3 +43,20 @@ ATUALIZAÇÃO — ETAPA 1 FIREBASE (LOGIN)
 - Próxima etapa: criar a estrutura de família/membros, regras de segurança e sincronização offline-first.
 
 IMPORTANTE: para testar em um endereço publicado, adicione o domínio em Firebase Console > Authentication > Settings > Authorized domains. O login Google/e-mail requer internet.
+
+ATUALIZAÇÃO — ETAPA 2 (PLANEJAMENTO MENSAL)
+- Planejamento do salário por mês: valor líquido previsto, data esperada e observação.
+- Possibilidade de marcar o salário como recebido sem apagar a previsão ou o histórico.
+- Painel mensal com total de compromissos, percentual do salário comprometido e previsão após as contas cadastradas.
+- Contas com classificação fixa, variável ou parcelamento.
+- Contas mensais recorrentes geram automaticamente um compromisso para cada mês consultado, preservando o status de pagamento de cada mês.
+- Parcelamentos acompanham número atual/total e destacam as últimas parcelas em verde.
+- Contas variáveis permitem ajustar o valor de cada mês sem alterar o valor dos demais meses.
+- Aba de contas com seletor de mês, totais previstos/pagos/pendentes e ação para marcar ou desfazer pagamento.
+- A estrutura antiga de contas e movimentações é preservada na migração local.
+
+LIMITAÇÕES DESTA ETAPA:
+- Os dados ainda são locais neste navegador; o login Firebase está ativo, mas o Firestore e a sincronização entre membros/dispositivos ainda não foram conectados.
+- O salário marcado como recebido é um estado do planejamento; ele não cria automaticamente uma movimentação de receita para evitar duplicidade.
+- O valor de uma conta variável é copiado como estimativa nos meses futuros; ajuste cada mês conforme a fatura real.
+- Faça um backup em Configurações antes de testar ou migrar dados.
