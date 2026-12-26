@@ -388,7 +388,7 @@
     }
     function mergeFamilyStates(cloudState, localState) {
       const merged = { ...(cloudState || {}), ...(localState || {}) };
-      for (const key of ['movements','bills','billTemplates','goals','funds','receipts','events']) {
+      for (const key of ['movements','bills','billTemplates','goals','funds','receipts','events','marketPurchases','shoppingList']) {
         const byId = new Map();
         for (const item of (cloudState?.[key] || [])) byId.set(item.id, item);
         for (const item of (localState?.[key] || [])) byId.set(item.id, item);
