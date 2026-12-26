@@ -252,8 +252,12 @@
           </form>
         </div>
         <div class="panel market-history-panel">
-          <div class="panel-heading"><div><h3>📈 Histórico e comparação de preços</h3><p>Ao registrar o mesmo produto novamente, veremos se subiu, caiu ou ficou estável.</p></div></div>
+          <div class="panel-heading"><div><h3>📈 Histórico e comparação de preços</h3><p>Compara o mesmo produto, marca e unidade, mostrando a diferença em reais e porcentagem.</p></div></div>
           <div id="marketHistory"><div class="empty-state"><span>📊</span><strong>Sem preços por enquanto</strong><p>Registre itens das compras para formar seu histórico.</p></div></div>
+        </div>
+        <div class="panel market-history-panel">
+          <div class="panel-heading"><div><h3>🧮 Onde o dinheiro do mercado está indo?</h3><p>Gasto por categoria neste mês, comparado ao mês anterior. Só considera itens registrados.</p></div></div>
+          <div id="marketCategoryAnalysis"></div>
         </div>
         <div class="panel market-list-panel">
           <div class="panel-heading"><div><h3>📝 Lista da próxima compra</h3><p>Marque o que já colocou no carrinho e remova o que não precisa.</p></div><strong id="shoppingCount" class="muted small">0 item(ns) pendente(s)</strong></div>
@@ -262,7 +266,7 @@
             <label>Marca (opcional)<input name="brand" placeholder="Marca preferida"></label>
             <label>Quantidade<input name="quantity" value="1" placeholder="Ex.: 2"></label>
             <label>Unidade<input name="unit" value="pacote" placeholder="Ex.: kg, pacote, unidade"></label>
-            <button class="button secondary" type="submit">＋ Adicionar à lista</button>
+            <button class="button secondary" type="submit">＋ Adicionar à lista</button><button class="button secondary" id="buildShoppingFromHistory" type="button">✨ Sugerir com base nas compras anteriores</button>
           </form>
           <div id="shoppingItems" class="shopping-items"></div>
         </div>
