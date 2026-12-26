@@ -192,24 +192,27 @@ function buildMonthlyAdvice(plan,monthBills){
   return {headline:"Depois das contas pendentes e das estimativas básicas, há "+fmt(flexible)+" para organizar.",detail,items,tone:"positive"};
 }
 function normalizeMarketName(value){return String(value||"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ")}
+function marketBaseUnit(unit){return unit==="g"?"kg":unit==="ml"?"L":unit||"un."}
+function marketBasePrice(p){const unit=p.unit||"un.";const value=Number(p.unitPrice||0);return unit==="g"||unit==="ml"?value*1000:value}
 function renderMarket(){
   const purchases=(state.marketPurchases||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const list= $("#marketHistory");
   if(list)list.innerHTML=purchases.length?purchases.slice(0,30).map(p=>{
-    const previous=purchases.filter(x=>normalizeMarketName(x.name)===normalizeMarketName(p.name)&&normalizeMarketName(x.brand)===normalizeMarketName(p.brand)&&String(x.unit||"un.")===String(p.unit||"un.")&&x.id!==p.id&&(x.date||"")<(p.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
-    const delta=previous?Number(p.unitPrice||0)-Number(previous.unitPrice||0):null;
+    const previous=purchases.filter(x=>normalizeMarketName(x.name)===normalizeMarketName(p.name)&&normalizeMarketName(x.brand)===normalizeMarketName(p.brand)&&marketBaseUnit(x.unit)===marketBaseUnit(p.unit)&&x.id!==p.id&&(x.date||"")<(p.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    const delta=previous?marketBasePrice(p)-marketBasePrice(previous):null;
     const pct=previous&&Number(previous.unitPrice)>0?(delta/Number(previous.unitPrice))*100:null;const trend=delta===null?"Sem histórico":Math.abs(delta)<0.005?"Preço estável":delta>0?"Subiu "+money(delta)+(pct!==null?" ("+pct.toFixed(1).replace(".",",")+"%)":""):"Caiu "+money(Math.abs(delta))+(pct!==null?" ("+Math.abs(pct).toFixed(1).replace(".",",")+"%)":"");
     const cls=delta===null?"":Math.abs(delta)<0.005?"positive":delta>0?"negative":"positive";
-    return '<div class="market-item"><div class="movement-icon">🛒</div><div class="movement-main"><strong>'+esc(p.name)+'</strong><small>'+dateBR(p.date)+' · '+esc(p.store||"Mercado não informado")+' · '+esc(p.quantity)+" "+esc(p.unit||"un.")+'</small><small class="'+cls+'">'+trend+(previous?" · anterior "+money(previous.unitPrice):"")+'</small></div><strong class="movement-amount">'+money(p.total)+'</strong><button class="text-button" data-market-delete="'+p.id+'">Excluir</button></div>';
+    return '<div class="market-item"><div class="movement-icon">🛒</div><div class="movement-main"><strong>'+esc(p.name)+'</strong><small>'+dateBR(p.date)+' · '+esc(p.store||"Mercado não informado")+' · '+esc(p.quantity)+" "+esc(p.unit||"un.")+'</small><small class="'+cls+'">'+trend+(previous?" · anterior "+money(marketBasePrice(previous))+"/"+marketBaseUnit(previous.unit):"")+'</small></div><strong class="movement-amount">'+money(p.total)+'</strong><button class="text-button" data-market-delete="'+p.id+'">Excluir</button></div>';
   }).join(""):empty("📊","Ainda não há preços registrados","Registre alguns itens das compras para começar a comparar os meses.");
   const monthTotals={};purchases.forEach(p=>{const m=(p.date||"").slice(0,7);if(m)monthTotals[m]=(monthTotals[m]||0)+Number(p.total||0)});;
+  const analysisMonth=$("#marketAnalysisMonth")?.value||selectedMonth;
   const currentCats={},previousCats={};
-  const d=new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7))-1,1);
+  const d=new Date(Number(analysisMonth.slice(0,4)),Number(analysisMonth.slice(5,7))-1,1);
   d.setMonth(d.getMonth()-1);
   const previousMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   purchases.forEach(p=>{
     const m=(p.date||"").slice(0,7),cat=p.category||"Outros";
-    if(m===selectedMonth)currentCats[cat]=(currentCats[cat]||0)+Number(p.total||0);
+    if(m===analysisMonth)currentCats[cat]=(currentCats[cat]||0)+Number(p.total||0);
     if(m===previousMonth)previousCats[cat]=(previousCats[cat]||0)+Number(p.total||0);
   });
   const categoryEl=$("#marketCategoryAnalysis");
@@ -262,6 +265,8 @@ $("#previousMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number
 $("#nextMonth").onclick=()=>{const [y,m]=selectedMonth.split("-").map(Number);selectedMonth=new Date(y,m,1).toISOString().slice(0,7);saveState()};
 $("#saveFamily").onclick=()=>{state.familyName=$("#familyNameInput").value.trim()||"Nossa família";state.memberName=$("#memberNameInput").value.trim()||"Você";saveState();toast("Informações da família salvas.")};
 $("#marketPurchaseForm").elements.date.value=today;
+$("#marketAnalysisMonth").value=selectedMonth;
+$("#marketAnalysisMonth").addEventListener("change",renderMarket);
 $("#marketPurchaseForm").addEventListener("submit",e=>{
   e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get("name")||"").trim();const quantity=Number(f.get("quantity")||1);const unitPrice=Number(f.get("unitPrice")||0);
   if(!name||quantity<=0||unitPrice<0){toast("Confira o nome, a quantidade e o preço.");return}
