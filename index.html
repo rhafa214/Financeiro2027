@@ -115,6 +115,11 @@
 
 
 .advice-panel{margin:18px 0;background:linear-gradient(130deg,#fff 0%,#f4f6ef 100%)}.advice-icon{font-size:32px}.advice-summary{padding:15px 17px;border-radius:13px;background:#edf2eb;color:#294c3c}.advice-summary.caution{background:#fff4e6;color:#805a2c}.advice-summary strong{font:800 15px Manrope;display:block}.advice-summary p{font-size:12px;line-height:1.55;margin:7px 0 0;color:inherit}.advice-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.advice-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.advice-item span,.advice-item small{display:block;color:var(--muted);font-size:10px}.advice-item strong{display:block;font:800 17px Manrope;margin:6px 0}.advice-footnote{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:13px}@media(max-width:680px){.advice-items{grid-template-columns:1fr}.advice-panel .panel-heading{align-items:flex-start}}
+
+/* Mercado: registros manuais, histórico e lista de compras */
+.market-form-panel,.market-history-panel,.market-list-panel{margin-top:15px}.market-form,.shopping-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;align-items:end}.market-form label,.shopping-form label{display:block;font-size:11px;font-weight:800;color:#637168}.market-form input,.market-form select,.shopping-form input{display:block;width:100%;margin-top:6px}.market-submit{min-height:42px}.market-item{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #f0eee8;min-width:0}.market-item:last-child{border-bottom:0}.market-item .movement-main{min-width:0}.market-item .movement-main small{display:block;line-height:1.45}.market-item .text-button{flex:0 0 auto}.shopping-check{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:12px;font-weight:800}.shopping-check input{width:17px;height:17px;accent-color:var(--green)}.shopping-done{text-decoration:line-through;color:var(--muted)}.shopping-items{margin-top:12px}.receipt-list{margin-top:18px;text-align:left}.receipt-list .receipt-row{font-size:12px}
+@media(max-width:850px){.market-form,.shopping-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.market-form,.shopping-form{grid-template-columns:1fr}.market-item{flex-wrap:wrap}.market-item .movement-main{flex:1 1 calc(100% - 55px)}.market-item .text-button{margin-left:auto}}
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -136,7 +141,7 @@
     </div>
   </section>
   <div class="app-shell" id="plannerApp">
-    <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" aria-hidden="true" onclick="document.body.classList.remove('mobile-menu-open');var b=document.getElementById('mobileMenuToggle');if(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Abrir menu');b.textContent='☰'}"></div>
+    <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" aria-hidden="true"></div>
     <aside class="sidebar" id="mainSidebar">
       <div class="brand">
         <div class="brand-mark">✳</div>
@@ -164,7 +169,7 @@
 
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainSidebar" onclick="(function(b){var open=document.body.classList.toggle('mobile-menu-open');b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');b.textContent=open?'×':'☰'})(this)">☰</button>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainSidebar">☰</button>
         <div>
           <div class="eyebrow" id="todayLabel">PLANEJAMENTO FAMILIAR</div>
           <h1 id="pageTitle">Bom dia! ☀️</h1>
@@ -227,10 +232,39 @@
       </section>
 
       <section class="view" id="view-mercado">
-        <div class="section-heading"><div><h2>Mercado inteligente</h2><p>Notas fiscais, compras e comparação de preços.</p></div></div>
+        <div class="section-heading"><div><h2>Mercado inteligente 🛒</h2><p>Entenda os preços, acompanhe os gastos e prepare a próxima compra.</p></div></div>
         <div class="market-grid">
-          <div class="panel upload-panel"><div class="upload-icon">🧾</div><h3>Adicionar nota fiscal</h3><p>Selecione uma foto ou PDF da nota. Nesta versão inicial, o arquivo fica na fila local; a leitura por IA será conectada na próxima etapa.</p><label class="button primary file-button">Escolher arquivo<input type="file" id="receiptFile" accept="image/*,.pdf"></label><div id="receiptStatus" class="muted small"></div></div>
-          <div class="panel"><h3>Histórico de compras</h3><div id="receiptList" class="empty-state compact"><span>🛍️</span><strong>Nenhuma nota adicionada</strong><p>Suas compras aparecerão aqui.</p></div></div>
+          <div class="panel upload-panel"><div class="upload-icon">🧾</div><h3>Guardar nota fiscal</h3><p>Adicione uma foto ou PDF da nota para manter o arquivo no histórico. A leitura automática por QR/OCR ainda será integrada; por enquanto, os itens podem ser registrados manualmente.</p><label class="button primary file-button">Escolher foto ou PDF<input type="file" id="receiptFile" accept="image/*,.pdf"></label><div id="receiptStatus" class="muted small"></div><div class="receipt-list" id="receiptList"><div class="empty-state"><span>🧾</span><strong>Nenhuma nota adicionada</strong><p>Os arquivos guardados aparecerão aqui.</p></div></div></div>
+          <div class="panel"><div class="panel-heading"><div><h3>📅 Total registrado por mês</h3><p>Somente os itens lançados no histórico.</p></div></div><div id="marketMonthTotals"></div></div>
+        </div>
+        <div class="panel market-form-panel">
+          <div class="panel-heading"><div><h3>＋ Registrar item da compra</h3><p>Cadastre o preço pago para começar a comparar as próximas compras.</p></div></div>
+          <form id="marketPurchaseForm" class="market-form">
+            <label>Produto<input name="name" required placeholder="Ex.: Leite integral"></label>
+            <label>Marca<input name="brand" placeholder="Ex.: Italac"></label>
+            <label>Categoria<select name="category"><option>Mercearia</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Açougue</option><option>Padaria</option><option>Bebidas</option><option>Outros</option></select></label>
+            <label>Mercado<input name="store" placeholder="Onde comprou?"></label>
+            <label>Data<input name="date" type="date" required></label>
+            <label>Quantidade<input name="quantity" type="number" min="0.01" step="0.01" value="1" required></label>
+            <label>Unidade<select name="unit"><option value="un.">Unidade</option><option value="kg">Kg</option><option value="g">g</option><option value="L">Litro</option><option value="ml">ml</option><option value="pacote">Pacote</option></select></label>
+            <label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+            <button class="button primary market-submit" type="submit">Salvar preço no histórico</button>
+          </form>
+        </div>
+        <div class="panel market-history-panel">
+          <div class="panel-heading"><div><h3>📈 Histórico e comparação de preços</h3><p>Ao registrar o mesmo produto novamente, veremos se subiu, caiu ou ficou estável.</p></div></div>
+          <div id="marketHistory"><div class="empty-state"><span>📊</span><strong>Sem preços por enquanto</strong><p>Registre itens das compras para formar seu histórico.</p></div></div>
+        </div>
+        <div class="panel market-list-panel">
+          <div class="panel-heading"><div><h3>📝 Lista da próxima compra</h3><p>Marque o que já colocou no carrinho e remova o que não precisa.</p></div><strong id="shoppingCount" class="muted small">0 item(ns) pendente(s)</strong></div>
+          <form id="shoppingForm" class="shopping-form">
+            <label>O que está faltando?<input name="name" required placeholder="Ex.: Arroz"></label>
+            <label>Marca (opcional)<input name="brand" placeholder="Marca preferida"></label>
+            <label>Quantidade<input name="quantity" value="1" placeholder="Ex.: 2"></label>
+            <label>Unidade<input name="unit" value="pacote" placeholder="Ex.: kg, pacote, unidade"></label>
+            <button class="button secondary" type="submit">＋ Adicionar à lista</button>
+          </form>
+          <div id="shoppingItems" class="shopping-items"></div>
         </div>
       </section>
 
