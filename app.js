@@ -77,8 +77,8 @@ function saveState(){
 function money(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function dateBR(v){if(!v)return "";return new Date(v+"T12:00:00").toLocaleDateString("pt-BR")}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-function showView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));$$(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={inicio:"",movimentacoes:"Movimentações",contas:"Contas e compromissos",mercado:"Mercado inteligente",metas:"Metas e projetos",agenda:"Agenda familiar",chat:"Chat financeiro",configuracoes:"Configurações"};$("#pageTitle").textContent=titles[name]||"Planner Familiar";if(name==="inicio")updateGreeting();window.scrollTo({top:0,behavior:"smooth"})}
-$(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+function showView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));$$$(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={inicio:"",movimentacoes:"Movimentações",contas:"Contas e compromissos",mercado:"Mercado inteligente",metas:"Metas e projetos",agenda:"Agenda familiar",chat:"Chat financeiro",configuracoes:"Configurações"};$("#pageTitle").textContent=titles[name]||"Planner Familiar";if(name==="inicio")updateGreeting();window.scrollTo({top:0,behavior:"smooth"})}
+$$(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 const mobileMenuToggle=$("#mobileMenuToggle");
 const mobileMenuBackdrop=$("#mobileMenuBackdrop");
 function closeMobileMenu(){
@@ -91,7 +91,7 @@ function openMobileMenu(){
 }
 // O botão possui acionamento inline para evitar dependência deste listener.
 if(mobileMenuBackdrop) mobileMenuBackdrop.addEventListener("click",closeMobileMenu);
-$(".sidebar .nav-item[data-view]").forEach(b=>b.addEventListener("click",closeMobileMenu));
+$$(".sidebar .nav-item[data-view]").forEach(b=>b.addEventListener("click",closeMobileMenu));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 window.addEventListener("resize",()=>{if(window.innerWidth>680)closeMobileMenu()});
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
