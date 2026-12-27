@@ -449,8 +449,8 @@
 
     window.__plannerAuthModuleReady = true;
     const app = initializeApp(firebaseConfig);
-    // App Check protege chamadas ao Firebase AI/serviços; se a validação
-    // falhar neste navegador, isso não pode impedir o botão de login.
+    // App Check adiciona proteção contra tráfego automatizado nos serviços Firebase;
+    // se a validação falhar neste navegador, isso não pode impedir o botão de login.
     let appCheck = null;
     try {
       appCheck = initializeAppCheck(app, {
