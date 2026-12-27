@@ -75,6 +75,10 @@ function applyPlannerDefaults(target){
   // Atualiza a meta de Aparecida sem alterar o valor já guardado pela família.
   const aparecida=target.goals?.find(x=>x.id==="seed-goal-aparecida");
   if(aparecida){const note="Meta de planejamento: orçamento estimado entre R$ 3.230 e R$ 4.250, sem incluir o kit de comando do Corsa (meta separada). Inclui passeio de um dia em Ubatuba, com retorno no fim da tarde se o cansaço permitir. Datas dependem do calendário de trabalho. Não há depósito mensal fixo: definir mês a mês conforme o orçamento real e entradas extras confirmadas.";if(aparecida.name!=="Aparecida + Ubatuba — dezembro/2027"||aparecida.target!==4250||aparecida.note!==note){aparecida.name="Aparecida + Ubatuba — dezembro/2027";aparecida.target=4250;aparecida.note=note;changed=true}aparecida.theme="trip";aparecida.icon="⛪";aparecida.description="Viagem em família prevista para dezembro. Inclui os ingressos do retiro/evento em Aparecida e um passeio de um dia em Ubatuba. A ideia é voltar no fim da tarde, mas o descanso e o cansaço da família serão considerados na hora.";aparecida.checklist=aparecida.checklist||JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-aparecida").checklist));}
+  // Remove a meta antiga de Maria; o presente passa a ser compromisso variável de fevereiro.
+  const mariaGoalsBefore=target.goals.length;
+  target.goals=target.goals.filter(g=>g.id!=="seed-goal-maria");
+  if(target.goals.length!==mariaGoalsBefore)changed=true;
   // Migra metas antigas para cards ilustrados e checklists sem alterar o valor já guardado.
   for(const g of target.goals||[]){const fresh=defaults.goals.find(x=>x.id===g.id);if(fresh){for(const key of ["theme","icon","description","checklist"]){if(g[key]===undefined&&fresh[key]!==undefined){g[key]=JSON.parse(JSON.stringify(fresh[key]));changed=true}}}}
   if(!(target.goals||[]).some(x=>x.id==="seed-goal-cecilia")){target.goals.push(JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-cecilia"))));changed=true}
