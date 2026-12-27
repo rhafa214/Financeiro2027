@@ -46,9 +46,7 @@ function seededState(){
       {id:"seed-goal-work",name:"Materiais de trabalho — fevereiro",target:0,saved:0,member:"Família",note:"Canetas, giz, piloto para lousa, síntese e recargas. Definir orçamento e repor quando acabar."}
     ],
     funds:[
-      {id:"seed-fund-ces-birthday",name:"Aniversário da Cecília",target:300,saved:0,account:"A definir",status:"Aguardando ajuda de terceiros",source:"Ajuda de terceiros",deadline:"2027-01",note:"R$ 300 destinados ao aniversário; não contar como salário nem renda própria."},
-      {id:"seed-fund-fuel-jan",name:"Combustível — janeiro",target:150,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-01",note:"Separar R$ 150 para abastecimento ou deixar reservado para o fim do mês."},
-      {id:"seed-fund-nordeste-tickets",name:"Ingressos do casamento — 2 pessoas",target:400,saved:0,account:"A definir",status:"Planejado",source:"Dinheiro da família",deadline:"2027-04",note:"Objetivo estimado de R$ 300 a R$ 400 pelos dois ingressos. O valor a separar em cada mês será recomendado conforme o orçamento real, sem parcela mensal fixa."}
+      {id:"seed-fund-ces-birthday",name:"Aniversário da Cecília — ajuda de terceiros",target:300,saved:0,account:"A definir",status:"Aguardando ajuda de terceiros",source:"Ajuda de terceiros",deadline:"2027-01",note:"R$ 300 destinados ao aniversário; não contar como salário nem renda própria."}
     ],
     events:[
       {id:"seed-cecilia-birthday",title:"Aniversário da Cecília",month:"2027-01",dateLabel:"Janeiro de 2027 · dia a confirmar",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
@@ -57,7 +55,7 @@ function seededState(){
       {id:"seed-work-materials",title:"Reposição de materiais de trabalho",month:"2027-02",dateLabel:"Fevereiro de 2027 · compras conforme necessidade",details:"Reservar dinheiro para canetas, giz, marcador/piloto para lousa, síntese e recargas. Manter uma pequena reserva para reposição quando os materiais acabarem; orçamento ainda a definir.",type:"family"},
       {id:"seed-isaac-birthday",title:"Aniversário do Isaac",month:"2027-08",dateLabel:"Agosto de 2027 · dia a confirmar",details:"Ideia de combinar a comemoração com a viagem para o casamento de um amigo no Nordeste.",type:"birthday"},
       {id:"seed-wedding-trip",title:"Viagem para casamento no Nordeste",month:"2027-08",dateLabel:"Por volta de 20/08/2027 · data aproximada",details:"Casamento de um amigo em outro estado do Nordeste. Confirmar data, deslocamento e orçamento; considerar combinar com o aniversário do Isaac.",type:"trip",approximate:true},
-      {id:"seed-aparecida-trip",title:"Viagem a Aparecida",month:"2027-12",dateLabel:"10 a 12/12/2027",details:"Viagem em família. Considerar o dia 13/12 para retorno/descanso e uma possível parada na praia somente se couber no orçamento.",type:"trip"},
+      {id:"seed-aparecida-trip",title:"Viagem a Aparecida",month:"2027-12",dateLabel:"10 a 12/12/2027",details:"Viagem em família de 10 a 12/12/2027. Inclui os ingressos do retiro/evento e um passeio de um dia em Ubatuba. Considerar o dia 13/12 para retorno/descanso; a volta de Ubatuba será no fim da tarde se o cansaço permitir.",type:"trip"},
       {id:"seed-christmas",title:"Natal em família",month:"2027-12",dateLabel:"Dezembro de 2027",details:"Guardar aos poucos para presentes das crianças, churrasco e confraternização.",type:"family"}
     ]
   };
@@ -76,6 +74,8 @@ function applyPlannerDefaults(target){
   for(const g of target.goals||[]){const fresh=defaults.goals.find(x=>x.id===g.id);if(fresh){for(const key of ["theme","icon","description","checklist"]){if(g[key]===undefined){g[key]=JSON.parse(JSON.stringify(fresh[key]));changed=true}}}}
   if(!(target.goals||[]).some(x=>x.id==="seed-goal-cecilia")){target.goals.push(JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-cecilia"))));changed=true}
   // Combustível é compromisso variável; ingressos do retiro pertencem à viagem de Aparecida.
+  const aparecidaEvent=(target.events||[]).find(x=>x.id==="seed-aparecida-trip");
+  if(aparecidaEvent){const details="Viagem em família de 10 a 12/12/2027. Inclui os ingressos do retiro/evento e um passeio de um dia em Ubatuba. Considerar o dia 13/12 para retorno/descanso; a volta de Ubatuba será no fim da tarde se o cansaço permitir.";if(aparecidaEvent.details!==details){aparecidaEvent.details=details;changed=true}}
   const obsoleteFunds=(target.funds||[]).filter(x=>["seed-fund-fuel-jan","seed-fund-nordeste-tickets"].includes(x.id)&&Number(x.saved||0)===0);
   if(obsoleteFunds.length){target.funds=target.funds.filter(x=>!obsoleteFunds.some(y=>y.id===x.id));changed=true}
   // Remove a antiga caixinha simbólica de R$ 10: a reserva será dimensionada mês a mês.
