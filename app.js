@@ -193,7 +193,7 @@ document.addEventListener("click",e=>{const card=e.target.closest("[data-fund-op
 $("#fundDetailBody").addEventListener("submit",e=>{
  if(e.target.id!=="fundDepositForm")return;
  e.preventDefault();
- const fund=(state.funds||[]).find(x=>x.name===$("#fundDetailTitle").textContent);
+ const fund=(state.funds||[]).find(x=>x.id===$("#fundDetailTitle").dataset.fundId);
  if(!fund)return;
  const data=Object.fromEntries(new FormData(e.target));
  const amount=Number(data.amount);
