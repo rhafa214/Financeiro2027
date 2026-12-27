@@ -383,22 +383,16 @@ function agendaIcon(t){return t==="birthday"?"🎂":t==="trip"?"🧳":t==="bill"
 function renderAgendaSummary(){
  const plan=state.monthlyPlans[agendaMonth]||{};
  const bills=(state.bills||[]).filter(b=>(b.month||b.due?.slice(0,7))===agendaMonth);
- const pending=bills.filter(b=>!b.paid),paid=bills.filter(b=>b.paid);
- const pendingTotal=pending.reduce((n,b)=>n+Number(b.amount||0),0),pct=bills.length?Math.round(paid.length/bills.length*100):0;
+ const pendingTotal=bills.filter(b=>!b.paid).reduce((n,b)=>n+Number(b.amount||0),0);
+ const event=(state.events||[]).find(e=>e.id==="seed-cecilia-birthday"&&e.month===agendaMonth);
+ const birthdayFund=(state.funds||[]).find(f=>f.id==="seed-fund-cecilia-own");
  $("#agendaSummaryMonth").textContent=agendaMonthName(agendaMonth);
  $("#agendaSummaryIncome").textContent=plan.amount?money(plan.amount):"A definir";
- $("#agendaSummaryIncomeDate").textContent=plan.date?(plan.received?"Recebido em ":"Previsto para ")+dateBR(plan.date):(plan.note?.includes("5º dia útil")?"Previsão: 5º dia útil · confirmar data":"Data de recebimento a confirmar");
- $("#agendaSummaryIncomeNote").textContent=plan.note?.includes("1/3 de férias")?"Inclui salário e adicional de férias.":(plan.note||"");
+ $("#agendaSummaryIncomeDate").textContent=plan.date?(plan.received?"Recebido em ":"Previsto para ")+dateBR(plan.date):(plan.note?.includes("5º dia útil")?"Previsão: 5º dia útil":"Data a confirmar");
  $("#agendaSummaryBillsTotal").textContent=money(pendingTotal);
- $("#agendaSummaryBillsStatus").textContent=bills.length?pending.length+" pendente(s) · "+paid.length+" paga(s) · meta: quitar até dia 15":"Nenhuma conta cadastrada neste mês";
- $("#agendaSummaryBillsProgress").style.width=pct+"%";
- $("#agendaSummaryBillsList").innerHTML=bills.length?bills.slice().sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).map(b=> '<div class="agenda-summary-line"><span>'+(b.paid?"✓ ":"")+esc(b.name)+'<br><span>'+(b.due?"Venc. "+dateBR(b.due):"Sem vencimento definido · programar até dia 15")+'</span></span><strong class="'+(b.paid?"done":"")+'">'+money(b.amount)+'</strong></div>').join(""):'<div class="agenda-summary-empty">Cadastre as contas na aba Contas para acompanhar os pagamentos.</div>';
- const ev=(state.events||[]).filter(e=>e.month===agendaMonth&&e.type==="birthday").sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"))[0];
- const goal=ev?.id==="seed-cecilia-birthday"?state.goals.find(g=>g.id==="seed-goal-cecilia"):null;
- $("#agendaSummaryEventTitle").textContent=ev?ev.title:"Nenhum evento principal cadastrado";
- $("#agendaSummaryEventDate").textContent=ev?.date?dateBR(ev.date):ev?.dateLabel||"Adicione uma data importante";
- if(goal?.checklist?.length){$("#agendaSummaryEventTasks").innerHTML=goal.checklist.map(t=> '<div class="agenda-summary-line"><span>'+(t.status==="Concluído"?"✓ ":"• ")+esc(t.name)+'</span><strong class="'+(t.status==="Concluído"?"done":"")+'">'+esc(t.cost||"A definir")+'</strong></div>').join("")+'<div class="agenda-summary-empty">Organizar e quitar os itens antes do dia da festa. Atualize o andamento em Metas.</div>'}
- else $("#agendaSummaryEventTasks").innerHTML=ev?'<div class="agenda-summary-empty">'+esc(ev.details||"Prepare os itens antes da data do evento.")+'</div>':'<div class="agenda-summary-empty">Seus eventos importantes aparecerão aqui.</div>';
+ $("#agendaSummaryBillsStatus").textContent="Total de contas pendentes no mês";
+ $("#agendaSummaryEventTitle").textContent=birthdayFund?.target?money(birthdayFund.target):"A definir";
+ $("#agendaSummaryEventDate").textContent=event?.date?"Festa da Cecília · "+dateBR(event.date):"Festa da Cecília";
 }
 function renderAgenda(){
  ensureMonthBills(agendaMonth);
