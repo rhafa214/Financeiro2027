@@ -700,6 +700,27 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
  .bill-row{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"main" "amount" "actions"!important}
  .bill-row .movement-amount{text-align:left;max-width:none;font-size:17px}
 }
+
+/* Metas: vitrine ilustrada e detalhes em janela */
+.goals-hero{display:flex;justify-content:space-between;align-items:center;min-height:165px;padding:26px 32px;background:linear-gradient(115deg,#e7efe4,#f7ecd9);border:1px solid #e2e9dc;border-radius:24px;overflow:hidden}
+.goals-hero h2{font-size:clamp(23px,3vw,30px);margin:9px 0 6px;color:#294c3c}.goals-hero p{margin:0;color:#68796c;font-size:13px}.goals-hero-art{font-size:88px;transform:rotate(-12deg);padding:0 25px;filter:drop-shadow(0 12px 10px #294c3c18)}
+.goals-section-heading{margin-top:27px}.goal-showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.goal-showcase .goal-card{position:relative;display:flex;min-height:235px;padding:22px;border:1px solid #e8e8dd;border-radius:22px;overflow:hidden;box-shadow:0 9px 25px rgba(41,76,60,.055);transition:transform .18s ease,box-shadow .18s ease}
+.goal-showcase .goal-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(41,76,60,.11)}
+.goal-card-button{display:flex;flex-direction:column;align-items:stretch;flex:1;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.goal-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.goal-illustration{width:76px;height:76px;display:grid;place-items:center;border-radius:23px;font-size:43px;flex:0 0 auto}
+.goal-open-hint{font-size:10px;font-weight:900;color:#637568;background:#ffffffb8;border-radius:30px;padding:7px 10px}
+.goal-card-title{font:800 16px Manrope;line-height:1.35;margin:17px 0 8px;max-width:95%}.goal-card-subtitle{font-size:11px;color:#718075;line-height:1.45}
+.goal-card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:17px}.goal-card-footer strong{font:800 17px Manrope;color:#294c3c}.goal-card-footer small{font-size:10px;color:#7b897e}
+.goal-showcase .goal-card[data-theme="trip"]{background:linear-gradient(145deg,#f0f5ee,#fff 72%)}.goal-showcase .goal-card[data-theme="car"]{background:linear-gradient(145deg,#eaf0f5,#fff 72%)}.goal-showcase .goal-card[data-theme="birthday"]{background:linear-gradient(145deg,#fff0e8,#fff 72%)}.goal-showcase .goal-card[data-theme="christmas"]{background:linear-gradient(145deg,#f0f3e9,#fff 72%)}.goal-showcase .goal-card[data-theme="reserve"]{background:linear-gradient(145deg,#f8f0dc,#fff 72%)}.goal-showcase .goal-card[data-theme="other"]{background:linear-gradient(145deg,#f2edf7,#fff 72%)}
+.goal-detail-dialog{width:min(650px,calc(100% - 24px));max-height:min(88dvh,850px);overflow-y:auto;padding:25px}
+.goal-detail-lead{display:flex;gap:15px;align-items:center;padding:15px;background:#f5f7f1;border-radius:17px;margin-bottom:17px}.goal-detail-lead .goal-illustration{width:66px;height:66px;font-size:37px}.goal-detail-lead strong{display:block;font:800 20px Manrope;color:#294c3c}.goal-detail-lead small{display:block;color:#7b897e;font-size:11px;margin-top:4px}
+.goal-detail-description{font-size:12px;line-height:1.6;color:#647268;margin:0 0 18px}.goal-detail-section{margin-top:19px}.goal-detail-section h3{font:800 13px Manrope;margin-bottom:10px}
+.goal-detail-budget{display:grid;grid-template-columns:1fr 1fr;gap:10px}.goal-budget-item{padding:12px;border-radius:13px;background:#f7f6f0}.goal-budget-item span,.goal-budget-item small{display:block;color:#7a877d;font-size:10px}.goal-budget-item strong{display:block;font:800 14px Manrope;margin:5px 0;color:#294c3c}
+.goal-checklist{width:100%;border-collapse:collapse;font-size:11px}.goal-checklist th{text-align:left;color:#829184;font-size:9px;letter-spacing:.4px;padding:9px 6px;border-bottom:1px solid #e9e5db}.goal-checklist td{padding:11px 6px;border-bottom:1px solid #f0eee8;vertical-align:middle}.goal-checklist td:last-child{text-align:right;white-space:nowrap}.goal-checklist select{padding:7px 8px;font-size:10px;max-width:145px}
+.goal-detail-note{padding:12px 14px;background:#fff8e9;border-radius:13px;color:#75653d;font-size:11px;line-height:1.5;margin-top:15px}.goal-detail-progress{margin-top:13px}.goal-detail-progress .progress-track{height:9px}
+@media(max-width:680px){.goals-hero{min-height:135px;padding:21px 19px;border-radius:19px}.goals-hero-art{font-size:62px;padding:0 4px}.goals-hero p{font-size:11px;max-width:230px}.goal-showcase{grid-template-columns:1fr;gap:13px}.goal-showcase .goal-card{min-height:205px;padding:19px}.goal-illustration{width:68px;height:68px;font-size:39px}.goal-card-title{font-size:15px;margin-top:14px}.goal-detail-dialog{padding:20px 16px}.goal-detail-budget{grid-template-columns:1fr 1fr}.goal-checklist{font-size:10px}.goal-checklist th,.goal-checklist td{padding:9px 4px}.goal-checklist select{max-width:115px;font-size:9px}}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -888,11 +909,10 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       </section>
 
       <section class="view" id="view-metas">
-        <div class="section-heading"><div><h2>Metas e projetos</h2><p>Planos que a família quer realizar.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
-        <div id="goalList" class="goal-grid"><div class="panel empty-state"><span>🌱</span><strong>Vamos plantar nossos primeiros planos?</strong><p>Crie uma meta para começar.</p></div></div>
-         <div class="section-heading" style="margin-top:28px"><div><h2>🏦 Caixinhas e dinheiro separado</h2><p>Registre onde guardou cada valor e confirme os depósitos depois de fazê-los no banco.</p></div></div>
-         <div class="notice"><span>💡</span><p><strong>Como funciona:</strong> o planner organiza e acompanha as caixinhas, mas não movimenta Nubank ou Mercado Pago. Primeiro transfira no aplicativo do banco; depois registre aqui o valor e onde ficou guardado.</p></div>
-         <div id="fundList" class="goal-grid"></div>
+        <div class="goals-hero"><div><span class="eyebrow">SONHOS QUE VIRAM PLANOS</span><h2>Nossos planos 🌿</h2><p>Cada conquista começa com um pequeno passo.</p></div><div class="goals-hero-art" aria-hidden="true">🌱</div></div>
+        <div class="section-heading goals-section-heading"><div><h2>O que queremos realizar</h2><p>Toque em um card para ver os detalhes.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
+        <div id="goalList" class="goal-grid goal-showcase"><div class="panel empty-state"><span>🌱</span><strong>Vamos plantar nossos primeiros planos?</strong><p>Crie uma meta para começar.</p></div></div>
+        <div id="fundList" hidden></div>
       </section>
 
       <section class="view" id="view-agenda">
@@ -953,6 +973,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       <div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button><button class="button primary" type="submit">Criar meta</button></div>
     </form>
   </dialog>
+  <dialog id="goalDetailDialog" class="dialog goal-detail-dialog"><div class="goal-detail-content"><div class="dialog-heading"><div><span class="eyebrow">PLANO DA FAMÍLIA</span><h2 id="goalDetailTitle">Detalhes da meta</h2></div><button type="button" class="close-button" data-close>×</button></div><div id="goalDetailBody"></div></div></dialog>
   <div id="toast" class="toast" role="status"></div>
   <script>
     // Diagnóstico independente para falhas no carregamento do módulo Firebase.
