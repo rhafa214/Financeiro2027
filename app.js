@@ -35,6 +35,7 @@ function seededState(){
       {id:"seed-backpack-cecilia",name:"Mochila da Cecília",amount:240,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
       {id:"seed-gift-lucas-emanuel",name:"Presente do Lucas Emanuel",amount:50,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
       {id:"seed-fuel-jan-bill",name:"Combustível — janeiro",amount:150,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-perfume-jan",name:"Perfume — presente da esposa",amount:140,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
       {id:"seed-gift-maria-feb",name:"Presente de aniversário da Maria",amount:0,dueDay:null,startMonth:"2027-02",endMonth:"2027-02",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0}
     ],
     goals:[
