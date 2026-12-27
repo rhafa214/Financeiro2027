@@ -391,8 +391,8 @@ function renderAgendaSummary(){
  $("#agendaSummaryIncomeDate").textContent=plan.date?(plan.received?"Recebido em ":"Previsto para ")+dateBR(plan.date):(plan.note?.includes("5º dia útil")?"Previsão: 5º dia útil":"Data a confirmar");
  $("#agendaSummaryBillsTotal").textContent=money(pendingTotal);
  $("#agendaSummaryBillsStatus").textContent="Total de contas pendentes no mês";
- $("#agendaSummaryEventTitle").textContent=birthdayFund?.target?money(birthdayFund.target):"A definir";
- $("#agendaSummaryEventDate").textContent=event?.date?"Festa da Cecília · "+dateBR(event.date):"Festa da Cecília";
+ $("#agendaSummaryEventTitle").textContent=event?(birthdayFund?.target?money(birthdayFund.target):"A definir"):"—";
+ $("#agendaSummaryEventDate").textContent=event?(event.date?"Festa da Cecília · "+dateBR(event.date):"Data a confirmar"):"Sem festa cadastrada neste mês";
 }
 function renderAgenda(){
  ensureMonthBills(agendaMonth);
