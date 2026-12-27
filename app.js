@@ -199,6 +199,9 @@ $("#fundDetailBody").addEventListener("submit",e=>{
  const amount=Number(data.amount);
  if(!Number.isFinite(amount)||amount<=0){toast("Digite um valor válido.");return;}
  fund.saved=Number(fund.saved||0)+amount;
+ const linkedGoals={"seed-fund-cecilia-own":"seed-goal-cecilia","seed-fund-car-kit":"seed-goal-car","seed-fund-nordeste":"seed-goal-nordeste","seed-fund-aparecida":"seed-goal-aparecida","seed-fund-christmas":"seed-goal-christmas","seed-fund-emergency-2027":"seed-goal-reserve"};
+ const linkedGoal=(state.goals||[]).find(g=>g.id===linkedGoals[fund.id]);
+ if(linkedGoal){linkedGoal.saved=fund.saved;if(fund.target>0)linkedGoal.target=fund.target;}
  if(data.account?.trim())fund.account=data.account.trim();
  fund.status="Depósito registrado";
  saveState();$("#fundDetailDialog").close();toast("Valor guardado atualizado na caixinha!");
