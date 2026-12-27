@@ -844,6 +844,67 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
   .dashboard-recent-panel .movement-row{padding:11px 3px;border-bottom:1px solid #edf1eb}
 }
 
+  
+/* Mercado: navegação em cards, organizada para telas pequenas */
+.market-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;margin:0 0 17px;border-radius:21px;background:linear-gradient(120deg,#e7efe4 0%,#f8edda 100%);border:1px solid #e1e9dd;overflow:hidden}
+.market-hero h2{font:800 clamp(22px,3vw,28px)/1.15 Manrope;color:#294c3c;margin:7px 0}
+.market-hero p{font-size:12px;line-height:1.5;color:#68796c;margin:0;max-width:510px}
+.market-hero-art{width:72px;height:72px;flex:0 0 72px;border-radius:22px;background:#ffffff8a;display:grid;place-items:center}
+.market-hero-art svg{width:58px;height:58px}
+.market-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+.market-feature-card{min-width:0;background:#fff;border:1px solid #e4ebe2;border-radius:17px;box-shadow:0 5px 18px rgba(35,70,48,.045);overflow:hidden}
+.market-feature-card.market-card-wide{grid-column:1/-1}
+.market-feature-card>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;min-height:82px}
+.market-feature-card>summary::-webkit-details-marker{display:none}
+.market-feature-card>summary:focus-visible{outline:3px solid #91a994;outline-offset:-3px;border-radius:15px}
+.market-feature-icon{width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;color:#315b43;background:#edf4ed}
+.market-feature-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.market-icon-receipt{background:#f8eee5;color:#98683d}.market-icon-total{background:#edf2fa;color:#55749a}.market-icon-add{background:#edf5ed;color:#3e7950}.market-icon-history{background:#f2edf7;color:#79618f}.market-icon-analysis{background:#fbf3df;color:#9b793c}.market-icon-list{background:#fceeea;color:#a76655}
+.market-feature-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.market-feature-copy strong{font:800 14px/1.25 Manrope;color:#294236}
+.market-feature-copy small{font:500 11px/1.4 Nunito;color:#7c897e}
+.market-feature-chevron{font-size:20px;color:#829084;transition:transform .2s}
+.market-feature-card[open]>summary .market-feature-chevron{transform:rotate(180deg)}
+.market-feature-body{padding:0 16px 17px;border-top:1px solid #f0f3ee}
+.market-feature-body>p{font-size:12px;line-height:1.55;color:#718075;margin:14px 0}
+.market-feature-body .market-form,.market-feature-body .shopping-form{margin-top:13px}
+.market-feature-body .market-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.market-feature-body .market-submit{grid-column:1/-1}
+.market-receipt-alternative{margin-top:17px;padding:14px;background:#f7f8f4;border:1px solid #edf0e9;border-radius:13px}
+.market-receipt-alternative strong{font:800 12px Manrope;color:#344b3a}
+.market-receipt-alternative p{font-size:11px;line-height:1.45;color:#7b877d;margin:6px 0 10px}
+.market-feature-body .receipt-list{margin-top:12px}
+.market-feature-body .market-month-label{margin:14px 0;justify-content:space-between}
+.market-feature-body .market-month-label input{max-width:170px}
+.market-feature-body .market-list-heading{margin:12px 0}
+.market-feature-body .market-plan-toolbar{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:12px 0}
+.market-feature-body .market-plan-toolbar label{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:800;color:#718075}
+.market-feature-body .market-plan-toolbar input{padding:8px 10px}
+.market-feature-body .market-month-close{font-size:11px;line-height:1.5;color:#748176;background:#f6f8f3;padding:10px 12px;border-radius:11px}
+.market-feature-body .shopping-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.market-feature-body .shopping-form button{grid-column:1/-1}
+.market-feature-body .market-item{gap:9px}
+@media(max-width:680px){
+ .market-hero{padding:17px 16px;border-radius:17px;margin-bottom:12px}
+ .market-hero h2{font-size:21px}
+ .market-hero p{font-size:11px;max-width:260px}
+ .market-hero-art{width:54px;height:54px;flex-basis:54px;border-radius:16px}
+ .market-hero-art svg{width:44px;height:44px}
+ .market-feature-grid{grid-template-columns:1fr;gap:10px}
+ .market-feature-card.market-card-wide{grid-column:auto}
+ .market-feature-card>summary{min-height:74px;padding:13px;gap:10px}
+ .market-feature-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px}
+ .market-feature-copy strong{font-size:13px}
+ .market-feature-copy small{font-size:10px}
+ .market-feature-body{padding:0 12px 14px}
+ .market-feature-body .market-form,.market-feature-body .shopping-form{grid-template-columns:1fr}
+ .market-feature-body .market-submit,.market-feature-body .shopping-form button{grid-column:auto}
+ .market-feature-body .market-plan-toolbar{align-items:stretch;flex-direction:column}
+ .market-feature-body .market-plan-toolbar button{width:100%;min-height:42px}
+ .market-feature-body .market-item{align-items:flex-start;flex-wrap:wrap}
+ .market-feature-body .shopping-review-item select{max-width:100%;min-width:0}
+}
+
   </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -993,45 +1054,66 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       </section>
 
       <section class="view" id="view-mercado">
-        <div class="section-heading"><div><h2>Mercado inteligente 🛒</h2><p>Entenda os preços, acompanhe os gastos e prepare a próxima compra.</p></div></div>
-        <div class="market-grid">
-          <div class="panel upload-panel"><div class="upload-icon">🧾</div><h3>Ler nota fiscal pelo QR Code</h3><p>Fotografe o QR Code impresso na NFC-e. O planner identifica o endereço e a chave, e abre a consulta pública oficial para conferir os dados.</p><label class="button primary file-button">📷 Fotografar QR Code<input type="file" id="receiptQrImage" accept="image/*" capture="environment"></label><form id="receiptQrForm" class="shopping-form"><label>Ou cole o endereço lido pelo aplicativo de câmera<input id="receiptQrText" type="url" placeholder="https://...sefaz.../qrcode?..."></label><button class="button secondary" type="submit">Identificar QR Code</button></form><div id="receiptStatus" class="muted small"></div><div id="receiptLookup" class="notice" hidden></div><hr><h3>Foto ou PDF da nota (alternativa)</h3><p>O arquivo fica apenas na fila local por enquanto. A extração automática por imagem ainda depende da etapa de processamento.</p><label class="button secondary file-button">Escolher foto ou PDF<input type="file" id="receiptFile" accept="image/*,.pdf"></label><div class="receipt-list" id="receiptList"><div class="empty-state"><span>🧾</span><strong>Nenhuma nota adicionada</strong><p>Os arquivos guardados aparecerão aqui.</p></div></div></div>
-          <div class="panel"><div class="panel-heading"><div><h3>📅 Total registrado por mês</h3><p>Somente os itens lançados no histórico.</p></div></div><div id="marketMonthTotals"></div></div>
+        <div class="market-hero">
+          <div><span class="eyebrow">CUIDANDO DAS COMPRAS DA FAMÍLIA</span><h2>Mercado inteligente</h2><p>Organize a lista, acompanhe os preços e entenda para onde vai o dinheiro das compras.</p></div>
+          <div class="market-hero-art" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M14 28h52l-5 38H19z" fill="#d9e8d8"/><path d="M25 29c0-12 6-19 15-19s15 7 15 19" fill="none" stroke="#315b43" stroke-width="5" stroke-linecap="round"/><path d="M28 43h24M28 52h18" stroke="#315b43" stroke-width="4" stroke-linecap="round"/><circle cx="59" cy="17" r="8" fill="#f2b99b"/></svg></div>
         </div>
-        <div class="panel market-form-panel">
-          <div class="panel-heading"><div><h3>＋ Registrar item da compra</h3><p>Cadastre o preço pago para começar a comparar as próximas compras.</p></div></div>
-          <form id="marketPurchaseForm" class="market-form">
-            <label>Produto<input name="name" required placeholder="Ex.: Leite integral"></label>
-            <label>Marca<input name="brand" placeholder="Ex.: Italac"></label>
-            <label>Categoria<select name="category"><option>Mercearia</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Açougue</option><option>Padaria</option><option>Bebidas</option><option>Outros</option></select></label>
-            <label>Mercado<input name="store" placeholder="Onde comprou?"></label>
-            <label>Data<input name="date" type="date" required></label>
-            <label>Quantidade<input name="quantity" type="number" min="0.01" step="0.01" value="1" required></label>
-            <label>Unidade<select name="unit"><option value="un.">Unidade</option><option value="kg">Kg</option><option value="g">g</option><option value="L">Litro</option><option value="ml">ml</option><option value="pacote">Pacote</option></select></label>
-            <label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00"></label>
-            <button class="button primary market-submit" type="submit">Salvar preço no histórico</button>
-          </form>
-        </div>
-        <div class="panel market-history-panel">
-          <div class="panel-heading"><div><h3>📈 Histórico e comparação de preços</h3><p>Compara o mesmo produto, marca e unidade, mostrando a diferença em reais e porcentagem.</p></div></div>
-          <div id="marketHistory"><div class="empty-state"><span>📊</span><strong>Sem preços por enquanto</strong><p>Registre itens das compras para formar seu histórico.</p></div></div>
-        </div>
-        <div class="panel market-history-panel">
-          <div class="panel-heading"><div><h3>🧮 Onde o dinheiro do mercado está indo?</h3><p>Gasto por categoria no mês escolhido, comparado ao anterior. Só considera itens registrados.</p></div><label class="market-month-label">Analisar mês<input type="month" id="marketAnalysisMonth"></label></div>
-          <div id="marketCategoryAnalysis"></div>
-        </div>
-        <div class="panel market-list-panel">
-          <div class="panel-heading"><div><h3>📝 Lista mensal e revisão de estoque</h3><p>Revise cada produto durante o mês. Só o que você confirmar entra como necessidade; nada é repetido automaticamente.</p></div><strong id="shoppingCount" class="muted small">0 itens</strong></div>
-          <div class="market-plan-toolbar"><label>Lista do mês<input type="month" id="marketPlanMonth"></label><button class="button secondary" id="buildShoppingFromHistory" type="button">✨ Preparar próximo mês</button></div>
-          <p id="marketMonthClose" class="market-month-close">Escolha o mês e revise os produtos.</p>
-          <form id="shoppingForm" class="shopping-form">
-            <label>O que está faltando?<input name="name" required placeholder="Ex.: Arroz"></label>
-            <label>Marca (opcional)<input name="brand" placeholder="Marca preferida"></label>
-            <label>Quantidade<input name="quantity" value="1" placeholder="Ex.: 2"></label>
-            <label>Unidade<input name="unit" value="pacote" placeholder="Ex.: kg, pacote, unidade"></label>
-            <button class="button secondary" type="submit">＋ Adicionar à lista deste mês</button>
-          </form>
-          <div id="shoppingItems" class="shopping-items"></div>
+        <div class="market-feature-grid">
+          <details class="market-feature-card market-card-wide" open>
+            <summary><span class="market-feature-icon market-icon-receipt"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span><span class="market-feature-copy"><strong>Ler nota fiscal</strong><small>Fotografe o QR Code ou selecione uma foto/PDF da nota.</small></span><span class="market-feature-chevron">⌄</span></summary>
+            <div class="market-feature-body">
+              <p>Fotografe o QR Code impresso na NFC-e. O planner identifica o endereço e a chave, e abre a consulta pública oficial para conferir os dados.</p>
+              <label class="button primary file-button">📷 Fotografar QR Code<input type="file" id="receiptQrImage" accept="image/*" capture="environment"></label>
+              <form id="receiptQrForm" class="shopping-form"><label>Ou cole o endereço lido pelo aplicativo de câmera<input id="receiptQrText" type="url" placeholder="https://...sefaz.../qrcode?..."></label><button class="button secondary" type="submit">Identificar QR Code</button></form>
+              <div id="receiptStatus" class="muted small"></div><div id="receiptLookup" class="notice" hidden></div>
+              <div class="market-receipt-alternative"><strong>Foto ou PDF da nota (alternativa)</strong><p>O arquivo fica apenas na fila local por enquanto. A extração automática por imagem ainda depende da etapa de processamento.</p><label class="button secondary file-button">Escolher foto ou PDF<input type="file" id="receiptFile" accept="image/*,.pdf"></label></div>
+              <div class="receipt-list" id="receiptList"><div class="empty-state"><span>🧾</span><strong>Nenhuma nota adicionada</strong><p>Os arquivos guardados aparecerão aqui.</p></div></div>
+            </div>
+          </details>
+          <details class="market-feature-card">
+            <summary><span class="market-feature-icon market-icon-total"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15v-3m5 3V8m5 7V4"/></svg></span><span class="market-feature-copy"><strong>Total por mês</strong><small>Veja os valores registrados nas compras recentes.</small></span><span class="market-feature-chevron">⌄</span></summary>
+            <div class="market-feature-body"><div id="marketMonthTotals"></div></div>
+          </details>
+          <details class="market-feature-card">
+            <summary><span class="market-feature-icon market-icon-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="market-feature-copy"><strong>Registrar uma compra</strong><small>Guarde o preço de cada produto para comparar depois.</small></span><span class="market-feature-chevron">⌄</span></summary>
+            <div class="market-feature-body">
+              <form id="marketPurchaseForm" class="market-form">
+                <label>Produto<input name="name" required placeholder="Ex.: Leite integral"></label>
+                <label>Marca<input name="brand" placeholder="Ex.: Italac"></label>
+                <label>Categoria<select name="category"><option>Mercearia</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Açougue</option><option>Padaria</option><option>Bebidas</option><option>Outros</option></select></label>
+                <label>Mercado<input name="store" placeholder="Onde comprou?"></label>
+                <label>Data<input name="date" type="date" required></label>
+                <label>Quantidade<input name="quantity" type="number" min="0.01" step="0.01" value="1" required></label>
+                <label>Unidade<select name="unit"><option value="un.">Unidade</option><option value="kg">Kg</option><option value="g">g</option><option value="L">Litro</option><option value="ml">ml</option><option value="pacote">Pacote</option></select></label>
+                <label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+                <button class="button primary market-submit" type="submit">Salvar preço no histórico</button>
+              </form>
+            </div>
+          </details>
+          <details class="market-feature-card">
+            <summary><span class="market-feature-icon market-icon-history"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5M12 7v5l3 2"/></svg></span><span class="market-feature-copy"><strong>Histórico e comparação</strong><small>Descubra se o preço subiu, caiu ou ficou estável.</small></span><span class="market-feature-chevron">⌄</span></summary>
+            <div class="market-feature-body"><div id="marketHistory"><div class="empty-state"><span>📊</span><strong>Sem preços por enquanto</strong><p>Registre itens das compras para formar seu histórico.</p></div></div></div>
+          </details>
+          <details class="market-feature-card">
+            <summary><span class="market-feature-icon market-icon-analysis"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9m6 7V4m6 12v-5"/></svg></span><span class="market-feature-copy"><strong>Gastos por categoria</strong><small>Compare o mês escolhido com o mês anterior.</small></span><span class="market-feature-chevron">⌄</span></summary>
+            <div class="market-feature-body"><label class="market-month-label">Analisar mês<input type="month" id="marketAnalysisMonth"></label><div id="marketCategoryAnalysis"></div></div>
+          </details>
+          <details class="market-feature-card market-card-wide" open>
+            <summary><span class="market-feature-icon market-icon-list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span class="market-feature-copy"><strong>Lista de compras e estoque</strong><small>Planeje o próximo mês sem repetir automaticamente o que não precisa.</small></span><span class="market-feature-chevron">⌄</span></summary>
+            <div class="market-feature-body">
+              <div class="panel-heading market-list-heading"><div><h3>Revisão da lista mensal</h3><p id="shoppingCount" class="muted small">0 itens</p></div></div>
+              <div class="market-plan-toolbar"><label>Lista do mês<input type="month" id="marketPlanMonth"></label><button class="button secondary" id="buildShoppingFromHistory" type="button">✨ Preparar próximo mês</button></div>
+              <p id="marketMonthClose" class="market-month-close">Escolha o mês e revise os produtos.</p>
+              <form id="shoppingForm" class="shopping-form">
+                <label>O que está faltando?<input name="name" required placeholder="Ex.: Arroz"></label>
+                <label>Marca (opcional)<input name="brand" placeholder="Marca preferida"></label>
+                <label>Quantidade<input name="quantity" value="1" placeholder="Ex.: 2"></label>
+                <label>Unidade<input name="unit" value="pacote" placeholder="Ex.: kg, pacote, unidade"></label>
+                <button class="button secondary" type="submit">＋ Adicionar à lista deste mês</button>
+              </form>
+              <div id="shoppingItems" class="shopping-items"></div>
+            </div>
+          </details>
         </div>
       </section>
 
