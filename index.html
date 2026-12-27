@@ -746,6 +746,25 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 .goal-detail-note{padding:12px 14px;background:#fff8e9;border-radius:13px;color:#75653d;font-size:11px;line-height:1.5;margin-top:15px}.goal-detail-progress{margin-top:13px}.goal-detail-progress .progress-track{height:9px}
 @media(max-width:680px){.goals-hero{min-height:135px;padding:21px 19px;border-radius:19px}.goals-hero-art{font-size:62px;padding:0 4px}.goals-hero p{font-size:11px;max-width:230px}.goal-showcase{grid-template-columns:1fr;gap:13px}.goal-showcase .goal-card{min-height:205px;padding:19px}.goal-illustration{width:68px;height:68px;font-size:39px}.goal-card-title{font-size:15px;margin-top:14px}.goal-detail-dialog{padding:20px 16px}.goal-detail-budget{grid-template-columns:1fr 1fr}.goal-checklist{font-size:10px}.goal-checklist th,.goal-checklist td{padding:9px 4px}.goal-checklist select{max-width:115px;font-size:9px}}
 
+
+/* Caixinhas visuais — reservas conectadas ao painel e às metas */
+.funds-section-heading{margin:30px 0 14px}.funds-section-heading h2{margin:5px 0}.funds-section-heading p{font-size:12px;color:var(--muted);margin:0}
+.fund-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fund-card{min-width:0;border-radius:19px;overflow:hidden;box-shadow:0 7px 22px rgba(41,76,60,.06);border:1px solid rgba(50,70,55,.07)}
+.fund-card-button{width:100%;height:100%;min-height:205px;text-align:left;border:0;padding:15px;display:flex;flex-direction:column;align-items:flex-start;background:transparent;color:var(--ink);position:relative}
+.fund-card-button:hover{transform:translateY(-2px)}
+.fund-peach{background:linear-gradient(145deg,#fff0e9,#f6d8cb)}.fund-lilac{background:linear-gradient(145deg,#f2edfa,#ded5f0)}.fund-sage{background:linear-gradient(145deg,#eef5ed,#d8e7d7)}.fund-blue{background:linear-gradient(145deg,#edf4fb,#d5e5f2)}.fund-gold{background:linear-gradient(145deg,#fbf5df,#eee1ae)}.fund-rose{background:linear-gradient(145deg,#faedf1,#efd4dd)}.fund-mint{background:linear-gradient(145deg,#e9f4ef,#cfe5d9)}
+.fund-card-art{font-size:31px;line-height:1;margin-bottom:12px}.fund-card-status{position:absolute;right:12px;top:13px;font-size:9px;font-weight:900;color:#52675a;background:rgba(255,255,255,.62);padding:5px 8px;border-radius:20px}
+.fund-card-name{font:800 14px Manrope;line-height:1.25;max-width:100%;margin-bottom:6px}.fund-card-description{font-size:10px;line-height:1.4;color:#617166;min-height:28px}
+.fund-card-values{display:flex;align-items:baseline;gap:5px;margin-top:auto;padding-top:12px}.fund-card-values strong{font:800 16px Manrope}.fund-card-values small{font-size:9px;color:#647268}
+.fund-progress{height:6px;width:100%;background:rgba(255,255,255,.65);border-radius:20px;overflow:hidden;margin:8px 0}.fund-progress i{display:block;height:100%;background:#47785b;border-radius:20px}
+.fund-card-action{font-size:10px;font-weight:900;color:#315b43;display:flex;justify-content:space-between;width:100%;padding-top:4px}
+.savings-dashboard-panel{margin:16px 0}.savings-dashboard-panel .dashboard-block-heading p{font-size:11px;color:var(--muted);margin:3px 0 0}.savings-dashboard-panel .fund-card-button{min-height:180px;padding:12px}.savings-dashboard-panel .fund-card-name{font-size:12px}.savings-dashboard-panel .fund-card-description{display:none}.savings-dashboard-panel .fund-card-art{font-size:26px;margin-bottom:8px}.savings-dashboard-panel .fund-card-values strong{font-size:14px}
+.fund-detail-dialog{max-width:490px}.fund-detail-content{padding:24px}.fund-detail-hero{display:flex;align-items:center;gap:15px;background:#f0f5ef;padding:17px;border-radius:17px;margin:12px 0}.fund-detail-hero>span{font-size:43px}.fund-detail-hero strong{display:block;font:800 23px Manrope;color:var(--green)}.fund-detail-hero small{font-size:11px;color:var(--muted)}.fund-detail-description{font-size:13px;line-height:1.55;color:#65746a;margin:15px 0}.fund-detail-progress{margin:15px 0}.fund-detail-location{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:11px}.fund-deposit-form{display:grid;gap:12px;margin-top:12px}.fund-deposit-form label{display:grid;gap:6px;font-size:11px;font-weight:800}.fund-deposit-form input{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.fund-deposit-form button{width:100%}.fund-deposit-form small{font-size:10px;color:var(--muted);line-height:1.4}
+@media(max-width:980px){.fund-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.fund-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fund-card-button{min-height:190px;padding:12px}.fund-card-name{font-size:12px}.fund-card-description{font-size:9px}.savings-dashboard-panel .fund-card-button{min-height:155px}.savings-dashboard-panel .fund-card-values{display:block}.savings-dashboard-panel .fund-card-values small{display:block}.fund-detail-content{padding:18px}}
+@media(max-width:380px){.fund-card-button{min-height:180px;padding:10px}.fund-card-name{font-size:11px}}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -848,6 +867,11 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 
           
 
+          <section class="panel savings-dashboard-panel">
+            <div class="dashboard-block-heading"><div><span class="eyebrow">DINHEIRO COM DESTINO</span><h2>Nossas caixinhas</h2><p>Pequenos depósitos, grandes conquistas.</p></div><button class="text-button" data-go="metas" type="button">Ver todas →</button></div>
+            <div id="dashboardFundCards" class="fund-card-grid"></div>
+          </section>
+
           <section class="panel dashboard-recent-panel">
             <div class="dashboard-block-heading"><div><span class="eyebrow">ATIVIDADE RECENTE</span><h2>Últimos lançamentos</h2></div><button class="text-button" data-go="movimentacoes" type="button">Ver todos →</button></div>
             <div id="recentList" class="empty-state"><span>🧾</span><strong>Nenhuma movimentação ainda</strong><p>Os registros da família aparecerão aqui.</p></div>
@@ -937,6 +961,9 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       <section class="view" id="view-metas">
         <div class="goals-hero"><div><span class="eyebrow">SONHOS QUE VIRAM PLANOS</span><h2>Nossos planos 🌿</h2><p>Cada conquista começa com um pequeno passo.</p></div><div class="goals-hero-art" aria-hidden="true">🌱</div></div>
         <div class="section-heading goals-section-heading"><div><h2>O que queremos realizar</h2><p>Toque em um card para ver os detalhes.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
+        <div class="funds-section-heading"><div><span class="eyebrow">RESERVAS DA FAMÍLIA</span><h2>Caixinhas de dinheiro</h2><p>Toque em uma caixinha para ver o plano e registrar o que já guardou.</p></div></div>
+        <div id="goalFundCards" class="fund-card-grid fund-card-grid-large"></div>
+        <div class="section-heading goals-section-heading"><div><h2>Metas e projetos</h2><p>Etapas, ideias e coisas que queremos realizar.</p></div></div>
         <div id="goalList" class="goal-grid goal-showcase"><div class="panel empty-state"><span>🌱</span><strong>Vamos plantar nossos primeiros planos?</strong><p>Crie uma meta para começar.</p></div></div>
         <div id="fundList" hidden></div>
       </section>
@@ -999,6 +1026,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       <div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button><button class="button primary" type="submit">Criar meta</button></div>
     </form>
   </dialog>
+  <dialog id="fundDetailDialog" class="dialog fund-detail-dialog"><div class="fund-detail-content"><div class="dialog-heading"><div><span class="eyebrow">CAIXINHA DA FAMÍLIA</span><h2 id="fundDetailTitle">Detalhes da caixinha</h2></div><button type="button" class="close-button" data-close>×</button></div><div id="fundDetailBody"></div></div></dialog>
   <dialog id="goalDetailDialog" class="dialog goal-detail-dialog"><div class="goal-detail-content"><div class="dialog-heading"><div><span class="eyebrow">PLANO DA FAMÍLIA</span><h2 id="goalDetailTitle">Detalhes da meta</h2></div><button type="button" class="close-button" data-close>×</button></div><div id="goalDetailBody"></div></div></dialog>
   <div id="toast" class="toast" role="status"></div>
   <script>
@@ -1025,7 +1053,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=45"></script>
+  <script src="./app.js?v=46"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
