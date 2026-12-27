@@ -765,6 +765,16 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 @media(max-width:680px){.fund-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fund-card-button{min-height:190px;padding:12px}.fund-card-name{font-size:12px}.fund-card-description{font-size:9px}.savings-dashboard-panel .fund-card-button{min-height:155px}.savings-dashboard-panel .fund-card-values{display:block}.savings-dashboard-panel .fund-card-values small{display:block}.fund-detail-content{padding:18px}}
 @media(max-width:380px){.fund-card-button{min-height:180px;padding:10px}.fund-card-name{font-size:11px}}
 
+
+.fund-card-destination{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin-top:9px;width:100%;border-radius:11px;background:rgba(255,255,255,.52)}
+.fund-card-destination small{font-size:8px;font-weight:900;letter-spacing:.06em;color:#65766a}
+.fund-card-destination strong{font:800 16px Manrope;color:#294c3c}
+.fund-detail-monthly{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf4ed;border-radius:12px;padding:12px 14px;margin:12px 0;color:#385b43;font-size:12px}
+.fund-detail-monthly strong{font:800 19px Manrope}
+.savings-dashboard-panel .fund-card-destination{padding:6px 8px;margin-top:6px}
+.savings-dashboard-panel .fund-card-destination strong{font-size:13px}
+@media(max-width:680px){.fund-card-destination{padding:7px 8px}.fund-card-destination strong{font-size:14px}}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -960,10 +970,9 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 
       <section class="view" id="view-metas">
         <div class="goals-hero"><div><span class="eyebrow">SONHOS QUE VIRAM PLANOS</span><h2>Nossos planos 🌿</h2><p>Cada conquista começa com um pequeno passo.</p></div><div class="goals-hero-art" aria-hidden="true">🌱</div></div>
-        <div class="section-heading goals-section-heading"><div><h2>O que queremos realizar</h2><p>Toque em um card para ver os detalhes.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
-        <div class="funds-section-heading"><div><span class="eyebrow">RESERVAS DA FAMÍLIA</span><h2>Caixinhas de dinheiro</h2><p>Toque em uma caixinha para ver o plano e registrar o que já guardou.</p></div></div>
+        <div class="funds-section-heading"><div><span class="eyebrow">RESERVAS DA FAMÍLIA</span><h2>Caixinhas e destinos do mês</h2><p>Veja quanto destinar em cada objetivo e acompanhe o que já guardou.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
         <div id="goalFundCards" class="fund-card-grid fund-card-grid-large"></div>
-        <div class="section-heading goals-section-heading"><div><h2>Metas e projetos</h2><p>Etapas, ideias e coisas que queremos realizar.</p></div></div>
+        <div class="section-heading goals-section-heading"><div><h2>Outros projetos</h2><p>Planos que ainda não têm uma caixinha de dinheiro.</p></div></div>
         <div id="goalList" class="goal-grid goal-showcase"><div class="panel empty-state"><span>🌱</span><strong>Vamos plantar nossos primeiros planos?</strong><p>Crie uma meta para começar.</p></div></div>
         <div id="fundList" hidden></div>
       </section>
@@ -1053,7 +1062,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=48"></script>
+  <script src="./app.js?v=49"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
