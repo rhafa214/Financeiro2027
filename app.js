@@ -43,7 +43,6 @@ function seededState(){
       {id:"seed-goal-cecilia",name:"Aniversário da Cecília",target:0,saved:0,member:"Família",theme:"birthday",icon:"🎂",description:"Organizar o aniversário da Cecília com alimentação, decoração, pula-pula, mesas, cadeiras, bolo e doces. Parte dos itens ainda depende de confirmação e possíveis presentes.",checklist:[{name:"Alimentação",cost:"A definir",status:"Pendente"},{name:"Decoração",cost:"R$ 500 e pouco",status:"Pendente"},{name:"Pula-pula",cost:"R$ 150",status:"Pendente"},{name:"Mesas, cadeiras e toalhas",cost:"A confirmar",status:"Pendente"},{name:"Bolo e doces",cost:"A confirmar",status:"Pendente"}]},
       {id:"seed-goal-christmas",name:"Natal 2027 — presentes e confraternização",target:0,saved:0,member:"Família",theme:"christmas",icon:"🎄",description:"Guardar aos poucos para os presentes das crianças, churrasco e confraternização em família.",checklist:[{name:"Presentes das crianças",cost:"A definir",status:"Pendente"},{name:"Churrasco",cost:"A definir",status:"Pendente"},{name:"Confraternização",cost:"A definir",status:"Pendente"}]},
       {id:"seed-goal-reserve",name:"Reserva para imprevistos",target:0,saved:0,member:"Família",theme:"reserve",icon:"🛟",description:"Uma reserva para lidar com imprevistos sem precisar pedir dinheiro emprestado.",checklist:[{name:"Definir valor inicial",cost:"A definir",status:"Pendente"}]},
-      {id:"seed-goal-maria",name:"Presente de aniversário da Maria (fevereiro)",target:0,saved:0,member:"Família",note:"Valor ainda a definir."},
       {id:"seed-goal-work",name:"Materiais de trabalho — fevereiro",target:0,saved:0,member:"Família",note:"Canetas, giz, piloto para lousa, síntese e recargas. Definir orçamento e repor quando acabar."}
     ],
     funds:[
@@ -90,7 +89,7 @@ function applyPlannerDefaults(target){
   for(const key of ["billTemplates","goals","funds","events"]){
     if(!Array.isArray(target[key]))target[key]=[];
     const existing=new Set(target[key].map(x=>x.id));
-    for(const item of defaults[key]||[])if(!existing.has(item.id)){target[key].push(JSON.parse(JSON.stringify(item)));changed=true}
+    for(const item of defaults[key]||[])if(item.id!=="seed-goal-maria"&&!existing.has(item.id)){target[key].push(JSON.parse(JSON.stringify(item)));changed=true}
   }
   if(!target.monthlyPlans)target.monthlyPlans={};
   for(const [month,plan] of Object.entries(defaults.monthlyPlans||{})){
