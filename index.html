@@ -970,9 +970,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 
       <section class="view" id="view-metas">
         <div class="goals-hero"><div><span class="eyebrow">SONHOS QUE VIRAM PLANOS</span><h2>Nossos planos 🌿</h2><p>Cada conquista começa com um pequeno passo.</p></div><div class="goals-hero-art" aria-hidden="true">🌱</div></div>
-        <div class="funds-section-heading"><div><span class="eyebrow">RESERVAS DA FAMÍLIA</span><h2>Caixinhas e destinos do mês</h2><p>Veja quanto destinar em cada objetivo e acompanhe o que já guardou.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
-        <div id="goalFundCards" class="fund-card-grid fund-card-grid-large"></div>
-        <div class="section-heading goals-section-heading"><div><h2>Outros projetos</h2><p>Planos que ainda não têm uma caixinha de dinheiro.</p></div></div>
+        <div class="section-heading goals-section-heading"><div><span class="eyebrow">PLANOS, SONHOS E CONQUISTAS</span><h2>Metas da nossa família</h2><p>Cards ilustrados com estimativas, etapas, status e valores realmente pagos.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div>
         <div id="goalList" class="goal-grid goal-showcase"><div class="panel empty-state"><span>🌱</span><strong>Vamos plantar nossos primeiros planos?</strong><p>Crie uma meta para começar.</p></div></div>
         <div id="fundList" hidden></div>
       </section>
@@ -1062,7 +1060,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=49"></script>
+  <script src="./app.js?v=50"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
