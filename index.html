@@ -712,6 +712,32 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 .goal-card-title{font:800 16px Manrope;line-height:1.35;margin:17px 0 8px;max-width:95%}.goal-card-subtitle{font-size:11px;color:#718075;line-height:1.45}
 .goal-card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:17px}.goal-card-footer strong{font:800 17px Manrope;color:#294c3c}.goal-card-footer small{font-size:10px;color:#7b897e}
 .goal-showcase .goal-card[data-theme="trip"]{background:linear-gradient(145deg,#f0f5ee,#fff 72%)}.goal-showcase .goal-card[data-theme="car"]{background:linear-gradient(145deg,#eaf0f5,#fff 72%)}.goal-showcase .goal-card[data-theme="birthday"]{background:linear-gradient(145deg,#fff0e8,#fff 72%)}.goal-showcase .goal-card[data-theme="christmas"]{background:linear-gradient(145deg,#f0f3e9,#fff 72%)}.goal-showcase .goal-card[data-theme="reserve"]{background:linear-gradient(145deg,#f8f0dc,#fff 72%)}.goal-showcase .goal-card[data-theme="other"]{background:linear-gradient(145deg,#f2edf7,#fff 72%)}
+/* Cards fotográficos das metas */
+.goal-showcase .goal-card{min-height:224px;padding:0;border:0;border-radius:22px;overflow:hidden;background:#31483c;box-shadow:0 10px 28px rgba(31,53,40,.13)}
+.goal-card-button{position:relative;isolation:isolate;min-height:224px;overflow:hidden;border-radius:22px;color:#fff}
+.goal-card-image,.goal-card-shade{position:absolute;inset:0;width:100%;height:100%}
+.goal-card-image{z-index:-2;object-fit:cover;object-position:center;transition:transform .45s ease}
+.goal-card-shade{z-index:-1;background:linear-gradient(90deg,rgba(12,25,19,.76) 0%,rgba(12,25,19,.48) 48%,rgba(12,25,19,.12) 100%),linear-gradient(0deg,rgba(8,20,14,.75) 0%,transparent 58%)}
+.goal-showcase .goal-card:hover .goal-card-image{transform:scale(1.045)}
+.goal-status{position:absolute;top:15px;left:16px;padding:7px 11px;border:1px solid #ffffff55;border-radius:30px;background:#14271db8;color:#fff;font-size:9px;font-weight:900;letter-spacing:.35px;backdrop-filter:blur(8px)}
+.goal-open-hint{position:absolute;top:15px;right:15px;padding:7px 10px;background:#ffffffdf;color:#294c3c;font-size:9px}
+.goal-card-content{display:flex;flex-direction:column;align-items:stretch;min-height:224px;padding:54px 20px 17px}
+.goal-card-title{max-width:82%;margin:0 0 5px;color:#fff;font:800 17px Manrope;line-height:1.25;text-shadow:0 2px 12px #0005}
+.goal-card-subtitle{color:#f0f4ef;font-size:10px;font-weight:700;text-shadow:0 1px 8px #0008}
+.goal-card-footer{margin-top:auto;padding-top:14px}
+.goal-card-footer strong{color:#fff;font:800 16px Manrope;text-shadow:0 1px 8px #0008}
+.goal-card-footer small{color:#fff;font-size:10px;font-weight:800;text-shadow:0 1px 8px #0008}
+.goal-card-button .progress-track{height:6px;margin:8px 0 0;background:#ffffff65}
+.goal-card-button .progress-fill{background:#f2d889}
+.goal-art-car .goal-card-image{object-position:center 58%}
+.goal-art-nordeste .goal-card-image{object-position:center 55%}
+.goal-art-aparecida .goal-card-image{object-position:center 52%}
+.goal-art-birthday .goal-card-image{object-position:center 48%}
+.goal-art-christmas .goal-card-image{object-position:center 52%}
+.goal-art-reserve .goal-card-image{object-position:center 55%}
+.goal-art-maria .goal-card-image{object-position:center 50%}
+.goal-art-work .goal-card-image{object-position:center 50%}
+@media(max-width:680px){.goal-showcase{grid-template-columns:1fr;gap:13px}.goal-showcase .goal-card,.goal-card-button,.goal-card-content{min-height:190px}.goal-card-content{padding:48px 17px 15px}.goal-card-title{font-size:15px;max-width:86%}.goal-card-footer{padding-top:10px}.goal-card-footer strong{font-size:15px}.goal-status,.goal-open-hint{top:12px}.goal-status{left:13px}.goal-open-hint{right:12px}}
 .goal-detail-dialog{width:min(650px,calc(100% - 24px));max-height:min(88dvh,850px);overflow-y:auto;padding:25px}
 .goal-detail-lead{display:flex;gap:15px;align-items:center;padding:15px;background:#f5f7f1;border-radius:17px;margin-bottom:17px}.goal-detail-lead .goal-illustration{width:66px;height:66px;font-size:37px}.goal-detail-lead strong{display:block;font:800 20px Manrope;color:#294c3c}.goal-detail-lead small{display:block;color:#7b897e;font-size:11px;margin-top:4px}
 .goal-detail-description{font-size:12px;line-height:1.6;color:#647268;margin:0 0 18px}.goal-detail-section{margin-top:19px}.goal-detail-section h3{font:800 13px Manrope;margin-bottom:10px}
@@ -999,7 +1025,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=41"></script>
+  <script src="./app.js?v=42"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
