@@ -108,6 +108,12 @@ function applyPlannerDefaults(target){
   }
   const ceciliaEvent=(target.events||[]).find(x=>x.id==="seed-cecilia-birthday");
   if(ceciliaEvent&&(!ceciliaEvent.date||ceciliaEvent.dateLabel==="Janeiro de 2027 · dia a confirmar")){ceciliaEvent.date="2027-01-31";ceciliaEvent.dateLabel="31 de janeiro de 2027";ceciliaEvent.title="Festa de aniversário da Cecília";changed=true}
+  const mariaEvent=(target.events||[]).find(x=>x.id==="seed-maria-birthday");
+  if(mariaEvent){if(mariaEvent.date!=="2027-02-15"||mariaEvent.title!=="Comprar presente para Maria"||mariaEvent.details!=="Lembrete: comprar o presente antes do aniversário da Maria, até 15/02."){mariaEvent.date="2027-02-15";mariaEvent.dateLabel="15 de fevereiro de 2027";mariaEvent.title="Comprar presente para Maria";mariaEvent.details="Lembrete: comprar o presente antes do aniversário da Maria, até 15/02.";changed=true}}
+  const aparecidaEventSeed=(target.events||[]).find(x=>x.id==="seed-aparecida-trip");
+  if(aparecidaEventSeed&&aparecidaEventSeed.date!=="2027-12-10"){aparecidaEventSeed.date="2027-12-10";aparecidaEventSeed.dateLabel="10 a 12 de dezembro de 2027";changed=true}
+  const christmasEvent=(target.events||[]).find(x=>x.id==="seed-christmas");
+  if(christmasEvent&&christmasEvent.date!=="2027-12-01"){christmasEvent.date="2027-12-01";christmasEvent.dateLabel="1º de dezembro de 2027";christmasEvent.title="Organizar o Natal em família";christmasEvent.details="Começar a organizar os preparativos do Natal.";changed=true}
   // Combustível é compromisso variável; ingressos do retiro pertencem à viagem de Aparecida.
   const aparecidaEvent=(target.events||[]).find(x=>x.id==="seed-aparecida-trip");
   if(aparecidaEvent){const details="Viagem em família de 10 a 12/12/2027. Inclui os ingressos do retiro/evento e um passeio de um dia em Ubatuba. Considerar o dia 13/12 para retorno/descanso; a volta de Ubatuba será no fim da tarde se o cansaço permitir.";if(aparecidaEvent.details!==details){aparecidaEvent.details=details;changed=true}}
@@ -384,15 +390,18 @@ function renderAgendaSummary(){
  const plan=state.monthlyPlans[agendaMonth]||{};
  const bills=(state.bills||[]).filter(b=>(b.month||b.due?.slice(0,7))===agendaMonth);
  const pendingTotal=bills.filter(b=>!b.paid).reduce((n,b)=>n+Number(b.amount||0),0);
- const event=(state.events||[]).find(e=>e.id==="seed-cecilia-birthday"&&e.month===agendaMonth);
- const birthdayFund=(state.funds||[]).find(f=>f.id==="seed-fund-cecilia-own");
+ const events=(state.events||[]).filter(e=>(e.date||e.startDate)?.startsWith(agendaMonth)).sort((a,b)=>(a.date||a.startDate).localeCompare(b.date||b.startDate));
+ const event=events[0];
  $("#agendaSummaryMonth").textContent=agendaMonthName(agendaMonth);
  $("#agendaSummaryIncome").textContent=plan.amount?money(plan.amount):"A definir";
  $("#agendaSummaryIncomeDate").textContent=plan.date?(plan.received?"Recebido em ":"Previsto para ")+dateBR(plan.date):(plan.note?.includes("5º dia útil")?"Previsão: 5º dia útil":"Data a confirmar");
  $("#agendaSummaryBillsTotal").textContent=money(pendingTotal);
  $("#agendaSummaryBillsStatus").textContent="Total de contas pendentes no mês";
- $("#agendaSummaryEventTitle").textContent=event?(birthdayFund?.target?money(birthdayFund.target):"A definir"):"—";
- $("#agendaSummaryEventDate").textContent=event?(event.date?"Festa da Cecília · "+dateBR(event.date):"Data a confirmar"):"Sem festa cadastrada neste mês";
+ $("#agendaSummaryEventCard").hidden=!event;
+ if(event){
+  $("#agendaSummaryEventTitle").textContent=event.title;
+  $("#agendaSummaryEventDate").textContent=dateBR(event.date||event.startDate);
+ }
 }
 function renderAgenda(){
  ensureMonthBills(agendaMonth);
