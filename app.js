@@ -15,6 +15,7 @@ function seededState(){
   }
   return {
     ...blankState(),
+    monthlyBufferByMonth:{"2027-01":880},
     familyName:"Nossa família",
     memberName:"Você",
     defaultMonth:"2027-01",
@@ -76,9 +77,15 @@ function applyPlannerDefaults(target){
   }
   if(!target.monthlyPlans || typeof target.monthlyPlans!=="object")target.monthlyPlans={};
   const defaults=seededState();
-  // Corrige o nome do compromisso já existente sem criar um segundo lançamento.
+  // Janeiro/2027 inclui a parcela de dezembro em atraso + a parcela regular: R$ 240.
+  // A partir de fevereiro, o compromisso recorrente volta a R$ 120.
   const laser=target.billTemplates?.find(x=>x.id==="seed-laser");
   if(laser && laser.name!=="Depilação a laser da Na"){laser.name="Depilação a laser da Na";changed=true}
+  if(laser && laser.amount!==120){laser.amount=120;changed=true}
+  const januaryLaser=target.bills?.find(x=>x.id==="seed-laser-2027-01");
+  if(januaryLaser && Number(januaryLaser.amount)===120){januaryLaser.amount=240;januaryLaser.note="Valor excepcional: dezembro/2026 em atraso + janeiro/2027." ;changed=true}
+  if(!target.monthlyBufferByMonth || typeof target.monthlyBufferByMonth!=="object")target.monthlyBufferByMonth={};
+  if(target.monthlyBufferByMonth["2027-01"]===undefined || Number(target.monthlyBufferByMonth["2027-01"])===1000){target.monthlyBufferByMonth["2027-01"]=880;changed=true}
   // Atualiza a meta de Aparecida sem alterar o valor já guardado pela família.
   const aparecida=target.goals?.find(x=>x.id==="seed-goal-aparecida");
   if(aparecida){const note="Meta de planejamento: orçamento estimado entre R$ 3.230 e R$ 4.250, sem incluir o kit de comando do Corsa (meta separada). Inclui passeio de um dia em Ubatuba, com retorno no fim da tarde se o cansaço permitir. Datas dependem do calendário de trabalho. Não há depósito mensal fixo: definir mês a mês conforme o orçamento real e entradas extras confirmadas.";if(aparecida.name!=="Aparecida + Ubatuba — dezembro/2027"||aparecida.target!==4250||aparecida.note!==note){aparecida.name="Aparecida + Ubatuba — dezembro/2027";aparecida.target=4250;aparecida.note=note;changed=true}aparecida.theme="trip";aparecida.icon="⛪";aparecida.description="Viagem em família prevista para dezembro. Inclui os ingressos do retiro/evento em Aparecida e um passeio de um dia em Ubatuba. A ideia é voltar no fim da tarde, mas o descanso e o cansaço da família serão considerados na hora.";aparecida.checklist=aparecida.checklist||JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-aparecida").checklist));}
@@ -252,7 +259,7 @@ function ensureMonthBills(month){
     if(state.bills.some(b=>b.id===id))return;
     const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
     const day=t.dueDay?Math.min(t.dueDay,lastDay):null;
-    state.bills.push({id,templateId:t.id,name:t.name,amount:t.amount,member:t.member,kind:t.kind,month,due:day?`${month}-${String(day).padStart(2,"0")}`:null,paid:false,installmentNumber:t.kind==="installment"?t.installmentCurrent+diff:null,installmentTotal:t.installmentTotal||null,recurring:true});
+    state.bills.push({id,templateId:t.id,name:t.name,amount:(t.id==="seed-laser"&&month==="2027-01"?240:t.amount),member:t.member,kind:t.kind,month,due:day?`${month}-${String(day).padStart(2,"0")}`:null,paid:false,installmentNumber:t.kind==="installment"?t.installmentCurrent+diff:null,installmentTotal:t.installmentTotal||null,recurring:true,note:(t.id==="seed-laser"&&month==="2027-01"?"Valor excepcional: dezembro/2026 em atraso + janeiro/2027.":undefined)});
   });
 }
 function buildMonthlyAdvice(plan,monthBills){
@@ -339,8 +346,9 @@ function goalArtwork(kind){
 function fundCardHTML(f){
  const p=f.target?Math.min(100,Number(f.saved||0)/f.target*100):0;
  const monthly=Number(f.monthlyDestinations?.[selectedMonth]||0);
+ const availableBuffer=Number(state.monthlyBufferByMonth?.[selectedMonth]??1000);
  const colors={birthday:"fund-peach",wardrobe:"fund-lilac",car:"fund-sage",trip:"fund-blue",aparecida:"fund-gold",christmas:"fund-rose",reserve:"fund-mint"};
- return `<article class="fund-card ${colors[f.theme]||"fund-sage"}"><button type="button" class="fund-card-button" data-fund-open="${esc(f.id)}"><span class="fund-card-art">${esc(f.icon||"🏦")}</span><span class="fund-card-status">${Number(f.saved||0)>0?"Em andamento":"Planejada"}</span><strong class="fund-card-name">${esc(f.name)}</strong><span class="fund-card-description">${esc(f.note||"Um passo de cada vez.")}</span><span class="fund-card-values"><strong>${money(f.saved||0)}</strong><small>${f.target? "de "+money(f.target):"meta a definir"}</small></span><span class="fund-card-destination"><small>${monthly>0?"DESTINAR EM "+monthLabel(selectedMonth).toUpperCase():"SEM APORTE PREVISTO NO MÊS"}</small><strong>${monthly>0?money(monthly):(f.id==="seed-fund-emergency-2027"?"Manter R$ 1.000 livres":"R$ 0,00")}</strong></span><span class="fund-progress"><i style="width:${p}%"></i></span><span class="fund-card-action">Abrir caixinha <b>↗</b></span></button></article>`;
+ return `<article class="fund-card ${colors[f.theme]||"fund-sage"}"><button type="button" class="fund-card-button" data-fund-open="${esc(f.id)}"><span class="fund-card-art">${esc(f.icon||"🏦")}</span><span class="fund-card-status">${Number(f.saved||0)>0?"Em andamento":"Planejada"}</span><strong class="fund-card-name">${esc(f.name)}</strong><span class="fund-card-description">${esc(f.note||"Um passo de cada vez.")}</span><span class="fund-card-values"><strong>${money(f.saved||0)}</strong><small>${f.target? "de "+money(f.target):"meta a definir"}</small></span><span class="fund-card-destination"><small>${monthly>0?"DESTINAR EM "+monthLabel(selectedMonth).toUpperCase():"SEM APORTE PREVISTO NO MÊS"}</small><strong>${monthly>0?money(monthly):(f.id==="seed-fund-emergency-2027"?"Manter "+money(availableBuffer)+" livres":"R$ 0,00")}</strong></span><span class="fund-progress"><i style="width:${p}%"></i></span><span class="fund-card-action">Abrir caixinha <b>↗</b></span></button></article>`;
 }
 function renderFundCards(){
  const funds=(state.funds||[]).filter(f=>f.kind==="savings");
@@ -351,7 +359,7 @@ function renderFundCards(){
 function openFundDetail(fund){
  const pct=fund.target?Math.min(100,Number(fund.saved||0)/fund.target*100):0;
  $("#fundDetailTitle").textContent=fund.name;$("#fundDetailTitle").dataset.fundId=fund.id;
- $("#fundDetailBody").innerHTML=`<div class="fund-detail-hero"><span>${esc(fund.icon||"🏦")}</span><div><strong>${money(fund.saved||0)}</strong><small>${fund.target?"de "+money(fund.target)+" guardados":"Objetivo ainda sem valor definido"}</small></div></div><p class="fund-detail-description">${esc(fund.description||fund.note||"Guarde um pouco de cada vez.")}</p><div class="fund-detail-monthly"><span>Destinar em ${esc(monthLabel(selectedMonth))}</span><strong>${money(fund.monthlyDestinations?.[selectedMonth]||0)}</strong></div><div class="fund-detail-progress"><div class="goal-meta"><span>Progresso</span><strong>${pct.toFixed(0)}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div><div class="fund-detail-location"><span>🏦 Onde está guardado?</span><strong>${esc(fund.account||"Ainda não informado")}</strong></div><form id="fundDepositForm" class="fund-deposit-form"><label>Quanto você já guardou? (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 100,00" required></label><label>Onde guardou?<input name="account" value="${esc(fund.account==="A definir"?"":fund.account||"")}" placeholder="Ex.: Caixinha do Nubank"></label><button class="button primary" type="submit">✓ Já guardei esse valor</button><small>Registre aqui depois de separar ou transferir o dinheiro. O planner acompanha, mas não movimenta sua conta bancária.</small></form>`;
+ $("#fundDetailBody").innerHTML=`<div class="fund-detail-hero"><span>${esc(fund.icon||"🏦")}</span><div><strong>${money(fund.saved||0)}</strong><small>${fund.target?"de "+money(fund.target)+" guardados":"Objetivo ainda sem valor definido"}</small></div></div><p class="fund-detail-description">${esc(fund.description||fund.note||"Guarde um pouco de cada vez.")}</p><div class="fund-detail-monthly"><span>${fund.id==="seed-fund-emergency-2027"?"Disponível para atravessar o mês":"Destinar em "+esc(monthLabel(selectedMonth))}</span><strong>${fund.id==="seed-fund-emergency-2027"?money(state.monthlyBufferByMonth?.[selectedMonth]??1000):money(fund.monthlyDestinations?.[selectedMonth]||0)}</strong></div><div class="fund-detail-progress"><div class="goal-meta"><span>Progresso</span><strong>${pct.toFixed(0)}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div><div class="fund-detail-location"><span>🏦 Onde está guardado?</span><strong>${esc(fund.account||"Ainda não informado")}</strong></div><form id="fundDepositForm" class="fund-deposit-form"><label>Quanto você já guardou? (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 100,00" required></label><label>Onde guardou?<input name="account" value="${esc(fund.account==="A definir"?"":fund.account||"")}" placeholder="Ex.: Caixinha do Nubank"></label><button class="button primary" type="submit">✓ Já guardei esse valor</button><small>Registre aqui depois de separar ou transferir o dinheiro. O planner acompanha, mas não movimenta sua conta bancária.</small></form>`;
  $("#fundDetailDialog").showModal();
 }
 function render(){
