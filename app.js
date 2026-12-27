@@ -63,6 +63,11 @@ function seededState(){
 function applyPlannerDefaults(target){
   if(!target)return false;
   let changed=false;
+  // Normaliza coleções antes das migrações para evitar falhas em documentos antigos/incompletos do Firestore.
+  for(const key of ["billTemplates","goals","funds","events"]){
+    if(!Array.isArray(target[key]))target[key]=[];
+  }
+  if(!target.monthlyPlans || typeof target.monthlyPlans!=="object")target.monthlyPlans={};
   const defaults=seededState();
   // Corrige o nome do compromisso já existente sem criar um segundo lançamento.
   const laser=target.billTemplates?.find(x=>x.id==="seed-laser");
@@ -141,15 +146,7 @@ if(dashboardStats&&!$("#mobileDashboardMore")){
     if(open)$("#view-inicio .advice-panel")?.scrollIntoView({behavior:"smooth",block:"start"});
   });
 }
-// O cabeçalho reaparece ao primeiro gesto de rolagem para cima.
-let lastMobileScroll=window.scrollY;
-window.addEventListener("scroll",()=>{
-  if(window.innerWidth>680)return;
-  const current=window.scrollY,delta=current-lastMobileScroll,bar=$("#plannerApp .topbar");
-  if(current<55||delta<-5){bar?.classList.remove("nav-hidden");}
-  else if(delta>7&&!document.body.classList.contains("mobile-menu-open")){bar?.classList.add("nav-hidden");}
-  lastMobileScroll=current;
-},{passive:true});
+// O cabeçalho e o botão do menu permanecem sempre acessíveis no celular.
 const mobileMenuToggle=$("#mobileMenuToggle");
 const mobileMenuBackdrop=$("#mobileMenuBackdrop");
 function closeMobileMenu(){
