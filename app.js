@@ -57,7 +57,7 @@ function seededState(){
       {id:"seed-fund-ces-birthday",name:"Aniversário da Cecília — ajuda de terceiros",target:300,saved:0,account:"A definir",status:"Aguardando ajuda de terceiros",source:"Ajuda de terceiros",deadline:"2027-01",note:"R$ 300 destinados ao aniversário; não contar como salário nem renda própria."}
     ],
     events:[
-      {id:"seed-cecilia-birthday",title:"Aniversário da Cecília",month:"2027-01",dateLabel:"Janeiro de 2027 · dia a confirmar",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
+      {id:"seed-cecilia-birthday",title:"Festa de aniversário da Cecília",month:"2027-01",date:"2027-01-31",dateLabel:"31 de janeiro de 2027",details:"Planejar alimentação, decoração, pula-pula, mesas/cadeiras, bolo e doces. Decoração estimada em pouco mais de R$ 500; pula-pula R$ 150. Há R$ 300 de ajuda de terceiros, que deve ficar separado do dinheiro próprio. Demais custos e data exata ainda a confirmar.",type:"birthday"},
       {id:"seed-school",title:"Volta às aulas e material escolar",month:"2027-02",dateLabel:"Fevereiro de 2027 · confirmar calendário",details:"Prever material, mochila e despesas de início do ano letivo. Valores ainda não informados.",type:"family"},
       {id:"seed-maria-birthday",title:"Aniversário da Maria — presente",month:"2027-02",dateLabel:"Fevereiro de 2027 · dia a confirmar",details:"Separar dinheiro para comprar um presente para a afilhada Maria. Valor ainda a definir.",type:"birthday"},
       {id:"seed-work-materials",title:"Reposição de materiais de trabalho",month:"2027-02",dateLabel:"Fevereiro de 2027 · compras conforme necessidade",details:"Reservar dinheiro para canetas, giz, marcador/piloto para lousa, síntese e recargas. Manter uma pequena reserva para reposição quando os materiais acabarem; orçamento ainda a definir.",type:"family"},
@@ -106,6 +106,8 @@ function applyPlannerDefaults(target){
       }
     }
   }
+  const ceciliaEvent=(target.events||[]).find(x=>x.id==="seed-cecilia-birthday");
+  if(ceciliaEvent&&(!ceciliaEvent.date||ceciliaEvent.dateLabel==="Janeiro de 2027 · dia a confirmar")){ceciliaEvent.date="2027-01-31";ceciliaEvent.dateLabel="31 de janeiro de 2027";ceciliaEvent.title="Festa de aniversário da Cecília";changed=true}
   // Combustível é compromisso variável; ingressos do retiro pertencem à viagem de Aparecida.
   const aparecidaEvent=(target.events||[]).find(x=>x.id==="seed-aparecida-trip");
   if(aparecidaEvent){const details="Viagem em família de 10 a 12/12/2027. Inclui os ingressos do retiro/evento e um passeio de um dia em Ubatuba. Considerar o dia 13/12 para retorno/descanso; a volta de Ubatuba será no fim da tarde se o cansaço permitir.";if(aparecidaEvent.details!==details){aparecidaEvent.details=details;changed=true}}
@@ -378,7 +380,29 @@ function openFundDetail(fund){
 let agendaMonth=today.slice(0,7),agendaSelectedDay=today;
 function agendaMonthName(v){const [y,m]=v.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase())}
 function agendaIcon(t){return t==="birthday"?"🎂":t==="trip"?"🧳":t==="bill"?"💳":t==="reminder"?"🔔":"🌿"}
+function renderAgendaSummary(){
+ const plan=state.monthlyPlans[agendaMonth]||{};
+ const bills=(state.bills||[]).filter(b=>(b.month||b.due?.slice(0,7))===agendaMonth);
+ const pending=bills.filter(b=>!b.paid),paid=bills.filter(b=>b.paid);
+ const pendingTotal=pending.reduce((n,b)=>n+Number(b.amount||0),0),pct=bills.length?Math.round(paid.length/bills.length*100):0;
+ $("#agendaSummaryMonth").textContent=agendaMonthName(agendaMonth);
+ $("#agendaSummaryIncome").textContent=plan.amount?money(plan.amount):"A definir";
+ $("#agendaSummaryIncomeDate").textContent=plan.date?(plan.received?"Recebido em ":"Previsto para ")+dateBR(plan.date):(plan.note?.includes("5º dia útil")?"Previsão: 5º dia útil · confirmar data":"Data de recebimento a confirmar");
+ $("#agendaSummaryIncomeNote").textContent=plan.note?.includes("1/3 de férias")?"Inclui salário e adicional de férias.":(plan.note||"");
+ $("#agendaSummaryBillsTotal").textContent=money(pendingTotal);
+ $("#agendaSummaryBillsStatus").textContent=bills.length?pending.length+" pendente(s) · "+paid.length+" paga(s) · meta: quitar até dia 15":"Nenhuma conta cadastrada neste mês";
+ $("#agendaSummaryBillsProgress").style.width=pct+"%";
+ $("#agendaSummaryBillsList").innerHTML=bills.length?bills.slice().sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).map(b=> '<div class="agenda-summary-line"><span>'+(b.paid?"✓ ":"")+esc(b.name)+'<br><span>'+(b.due?"Venc. "+dateBR(b.due):"Sem vencimento definido · programar até dia 15")+'</span></span><strong class="'+(b.paid?"done":"")+'">'+money(b.amount)+'</strong></div>').join(""):'<div class="agenda-summary-empty">Cadastre as contas na aba Contas para acompanhar os pagamentos.</div>';
+ const ev=(state.events||[]).filter(e=>e.month===agendaMonth&&e.type==="birthday").sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"))[0];
+ const goal=ev?.id==="seed-cecilia-birthday"?state.goals.find(g=>g.id==="seed-goal-cecilia"):null;
+ $("#agendaSummaryEventTitle").textContent=ev?ev.title:"Nenhum evento principal cadastrado";
+ $("#agendaSummaryEventDate").textContent=ev?.date?dateBR(ev.date):ev?.dateLabel||"Adicione uma data importante";
+ if(goal?.checklist?.length){$("#agendaSummaryEventTasks").innerHTML=goal.checklist.map(t=> '<div class="agenda-summary-line"><span>'+(t.status==="Concluído"?"✓ ":"• ")+esc(t.name)+'</span><strong class="'+(t.status==="Concluído"?"done":"")+'">'+esc(t.cost||"A definir")+'</strong></div>').join("")+'<div class="agenda-summary-empty">Organizar e quitar os itens antes do dia da festa. Atualize o andamento em Metas.</div>'}
+ else $("#agendaSummaryEventTasks").innerHTML=ev?'<div class="agenda-summary-empty">'+esc(ev.details||"Prepare os itens antes da data do evento.")+'</div>':'<div class="agenda-summary-empty">Seus eventos importantes aparecerão aqui.</div>';
+}
 function renderAgenda(){
+ ensureMonthBills(agendaMonth);
+ renderAgendaSummary();
  const [y,m]=agendaMonth.split("-").map(Number),offset=new Date(y,m-1,1).getDay(),count=new Date(y,m,0).getDate(),cells=Math.ceil((offset+count)/7)*7;
  $("#agendaMonthTitle").textContent=agendaMonthName(agendaMonth);$("#agendaMonthSubtitle").textContent=agendaMonth===today.slice(0,7)?"Mês atual":"Calendário familiar";
  const map=new Map(),add=(d,x)=>{if(!map.has(d))map.set(d,[]);map.get(d).push(x)};
