@@ -1,5 +1,5 @@
-const CACHE="planner-familiar-shell-v37";
-const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="planner-familiar-shell-v38";
+const ASSETS=["./","./index.html","./app.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(
