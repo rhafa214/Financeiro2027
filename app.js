@@ -11,7 +11,7 @@ function seededState(){
     const key=`2027-${String(month).padStart(2,"0")}`;
     monthlyPlans[key]=month===1
       ? {amount:8530.06,baseSalary:5985,vacationThird:2545.06,date:"2027-01-08",note:"Entrada prevista para 08/01/2027: salário líquido de R$ 5.985,00 + 1/3 de férias de R$ 2.545,06. Total previsto: R$ 8.530,06. Não inclui renda de afiliados pendente nem valores extras não confirmados."}
-      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700; combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); depilação a laser da Na R$ 120 e dois cortes de cabelo de R$ 60 (R$ 120 no mês). Lazer sem valor fixo por enquanto. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
+      : {amount:5897.10,date:"",note:"Salário líquido regular usado como base de planejamento. Costuma cair no 5º dia útil, geralmente entre os dias 5 e 10. Referências mensais: mercado R$ 1.500–1.700 (janeiro planejado em R$ 1.600); combustível R$ 150–200; ração dos cães R$ 150–200; energia variável (dez/26: R$ 227,16); água variável, sem juros por atraso; internet R$ 99 até dia 15 (R$ 130 após); depilação a laser da Na R$ 120 e dois cortes de cabelo de R$ 60 (R$ 120 no mês). Lazer sem valor fixo por enquanto. Valores extras mencionados anteriormente (cerca de R$ 3 mil em abril e R$ 2 mil em dezembro) não foram incluídos como receita até confirmação. Afiliados: cerca de R$ 200 pendentes, não contar como renda fixa."};
   }
   return {
     ...blankState(),
@@ -29,7 +29,11 @@ function seededState(){
       {id:"seed-water",name:"Água — valor variável",amount:0,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-dog-food",name:"Ração dos cães — previsão R$ 150 a R$ 200",amount:175,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-laser",name:"Depilação a laser da Na",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
-      {id:"seed-haircut",name:"Cortes de cabelo — 2 no mês",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0}
+      {id:"seed-haircut",name:"Cortes de cabelo — 2 no mês",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-market-jan",name:"Mercado — previsão de janeiro",amount:1600,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-backpack-cecilia",name:"Mochila da Cecília",amount:240,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-gift-lucas-emanuel",name:"Presente do Lucas Emanuel",amount:50,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-fuel-jan-bill",name:"Combustível — janeiro",amount:150,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0}
     ],
     goals:[
       {id:"seed-goal-car",name:"Kit de comando do Corsa (antes da próxima viagem)",target:1700,saved:0,member:"Família"},
