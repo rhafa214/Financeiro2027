@@ -46,13 +46,13 @@ function seededState(){
       {id:"seed-goal-work",name:"Materiais de trabalho — fevereiro",target:0,saved:0,member:"Família",note:"Canetas, giz, piloto para lousa, síntese e recargas. Definir orçamento e repor quando acabar."}
     ],
     funds:[
-      {id:"seed-fund-cecilia-own",name:"Aniversário da Cecília",target:1000,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"birthday",icon:"🎂",description:"Nossa parte da festa: guardar R$ 1.000 para ajudar a pagar decoração, pula-pula, bolo, doces e o que faltar. Os R$ 300 de ajuda ficam separados e não entram nesta caixinha.",note:"Meta própria de R$ 1.000. Além dela, há R$ 300 de ajuda de terceiros para a alimentação."},
-      {id:"seed-fund-wardrobe",name:"Guarda-roupa",target:0,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"wardrobe",icon:"👕",description:"Caixinha para organizar a compra do guarda-roupa. Definiremos o orçamento quando pesquisarmos os modelos e preços.",note:"Valor da meta ainda precisa ser definido."},
-      {id:"seed-fund-car-kit",name:"Kit de comando do Corsa",target:1700,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"car",icon:"🚗",description:"Guardar para comprar as peças e pagar a mão de obra do kit de comando, deixando o Corsa pronto e confiável antes das próximas viagens.",note:"Orçamento estimado: R$ 1.700."},
-      {id:"seed-fund-nordeste",name:"Viagem de agosto — Nordeste",target:0,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"trip",icon:"✈️",description:"Juntar dinheiro para o casamento no Nordeste e, se possível, combinar a viagem com o aniversário do Isaac.",note:"Orçamento depende da confirmação da data, transporte e hospedagem."},
-      {id:"seed-fund-aparecida",name:"Viagem de Aparecida",target:4250,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"aparecida",icon:"⛪",description:"Guardar aos poucos para a viagem em família de dezembro, incluindo Aparecida e o passeio planejado em Ubatuba.",note:"Meta de planejamento atual: R$ 4.250."},
-      {id:"seed-fund-christmas",name:"Natal 2027",target:0,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"christmas",icon:"🎄",description:"Separar dinheiro ao longo do ano para presentes das crianças, churrasco e confraternização em família.",note:"Definiremos o orçamento e os aportes mês a mês."},
-      {id:"seed-fund-emergency-2027",name:"Reserva de segurança",target:1000,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"reserve",icon:"🛟",description:"Manter pelo menos R$ 1.000 disponíveis para atravessar o fim do mês sem ficar zerado e sem precisar pedir dinheiro emprestado.",note:"Saldo mínimo inicial desejado: R$ 1.000."},
+      {id:"seed-fund-cecilia-own",name:"Aniversário da Cecília",target:1000,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"birthday",icon:"🎂",description:"Nossa parte da festa: guardar R$ 1.000 para ajudar a pagar decoração, pula-pula, bolo, doces e o que faltar. Os R$ 300 de ajuda ficam separados e não entram nesta caixinha.",note:"Meta própria de R$ 1.000. Além dela, há R$ 300 de ajuda de terceiros para a alimentação.",monthlyDestinations:{"2027-01":1000}},
+      {id:"seed-fund-wardrobe",name:"Guarda-roupa",target:0,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"wardrobe",icon:"👕",description:"Caixinha para organizar a compra do guarda-roupa. Definiremos o orçamento quando pesquisarmos os modelos e preços.",note:"Valor da meta ainda precisa ser definido.",monthlyDestinations:{"2027-01":0}},
+      {id:"seed-fund-car-kit",name:"Kit de comando do Corsa",target:1700,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"car",icon:"🚗",description:"Guardar para comprar as peças e pagar a mão de obra do kit de comando, deixando o Corsa pronto e confiável antes das próximas viagens.",note:"Orçamento estimado: R$ 1.700.",monthlyDestinations:{"2027-01":400}},
+      {id:"seed-fund-nordeste",name:"Viagem de agosto — Nordeste",target:0,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"trip",icon:"✈️",description:"Juntar dinheiro para o casamento no Nordeste e, se possível, combinar a viagem com o aniversário do Isaac.",note:"Orçamento depende da confirmação da data, transporte e hospedagem.",monthlyDestinations:{"2027-01":150}},
+      {id:"seed-fund-aparecida",name:"Viagem de Aparecida",target:4250,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"aparecida",icon:"⛪",description:"Guardar aos poucos para a viagem em família de dezembro, incluindo Aparecida e o passeio planejado em Ubatuba.",note:"Meta de planejamento atual: R$ 4.250.",monthlyDestinations:{"2027-01":200}},
+      {id:"seed-fund-christmas",name:"Natal 2027",target:0,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"christmas",icon:"🎄",description:"Separar dinheiro ao longo do ano para presentes das crianças, churrasco e confraternização em família.",note:"Definiremos o orçamento e os aportes mês a mês.",monthlyDestinations:{"2027-01":106.49}},
+      {id:"seed-fund-emergency-2027",name:"Reserva de segurança",target:1000,saved:0,account:"A definir",status:"Planejada",kind:"savings",theme:"reserve",icon:"🛟",description:"Manter pelo menos R$ 1.000 disponíveis para atravessar o fim do mês sem ficar zerado e sem precisar pedir dinheiro emprestado.",note:"Saldo mínimo inicial desejado: R$ 1.000.",monthlyDestinations:{"2027-01":0}},
       {id:"seed-fund-ces-birthday",name:"Aniversário da Cecília — ajuda de terceiros",target:300,saved:0,account:"A definir",status:"Aguardando ajuda de terceiros",source:"Ajuda de terceiros",deadline:"2027-01",note:"R$ 300 destinados ao aniversário; não contar como salário nem renda própria."}
     ],
     events:[
@@ -89,6 +89,16 @@ function applyPlannerDefaults(target){
   // Migra metas antigas para cards ilustrados e checklists sem alterar o valor já guardado.
   for(const g of target.goals||[]){const fresh=defaults.goals.find(x=>x.id===g.id);if(fresh){for(const key of ["theme","icon","description","checklist"]){if(g[key]===undefined&&fresh[key]!==undefined){g[key]=JSON.parse(JSON.stringify(fresh[key]));changed=true}}}}
   if(!(target.goals||[]).some(x=>x.id==="seed-goal-cecilia")){target.goals.push(JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-cecilia"))));changed=true}
+  // Aportes planejados de janeiro: os valores são orientações, não depósitos automáticos.
+  const januaryDestinations={"seed-fund-cecilia-own":1000,"seed-fund-wardrobe":0,"seed-fund-car-kit":400,"seed-fund-nordeste":150,"seed-fund-aparecida":200,"seed-fund-christmas":106.49,"seed-fund-emergency-2027":0};
+  for(const fund of target.funds){
+    if(Object.prototype.hasOwnProperty.call(januaryDestinations,fund.id)){
+      if(!fund.monthlyDestinations||fund.monthlyDestinations["2027-01"]!==januaryDestinations[fund.id]){
+        fund.monthlyDestinations={...(fund.monthlyDestinations||{}),"2027-01":januaryDestinations[fund.id]};
+        changed=true;
+      }
+    }
+  }
   // Combustível é compromisso variável; ingressos do retiro pertencem à viagem de Aparecida.
   const aparecidaEvent=(target.events||[]).find(x=>x.id==="seed-aparecida-trip");
   if(aparecidaEvent){const details="Viagem em família de 10 a 12/12/2027. Inclui os ingressos do retiro/evento e um passeio de um dia em Ubatuba. Considerar o dia 13/12 para retorno/descanso; a volta de Ubatuba será no fim da tarde se o cansaço permitir.";if(aparecidaEvent.details!==details){aparecidaEvent.details=details;changed=true}}
@@ -241,35 +251,23 @@ function ensureMonthBills(month){
   });
 }
 function buildMonthlyAdvice(plan,monthBills){
-  const income=Number(plan?.amount||0);
-  const committedBills=monthBills.reduce((s,b)=>s+Number(b.amount||0),0);
-  const paidBills=monthBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount||0),0);
-  const groceryBudget=Number(plan?.groceryBudget??1600), fuelBudget=Number(plan?.fuelBudget??175);
-  const flexible=income-committedBills-groceryBudget-fuelBudget;
-  const fmt=money;
-  if(!income)return {headline:"Ainda falta informar a renda prevista.",detail:"Cadastre o salário deste mês para calcular quanto pode ser destinado aos objetivos.",items:[],tone:"neutral"};
-  if(flexible<=0){
-    const detail=flexible<0?"As contas do mês e as estimativas básicas ultrapassam a renda prevista em "+fmt(Math.abs(flexible))+". Não recomendamos depósitos em metas agora.":"A renda prevista está comprometida com contas, mercado e combustível. Melhor não forçar depósitos nas caixinhas."; 
-    return {headline:"Neste mês, a prioridade é proteger o essencial.",detail,items:[{label:"Contas previstas no mês",value:fmt(committedBills)},{label:"Mercado estimado",value:fmt(groceryBudget)},{label:"Combustível estimado",value:fmt(fuelBudget)}],tone:"caution"};
-  }
-  const keepFree=flexible*0.60, distributable=flexible-keepFree;
-  const goals=state.goals||[];
-  const priorities=[];
-  const add=(pattern,label,weight)=>{const g=goals.find(x=>pattern.test(x.name||""));if(g)priorities.push({label,weight});};
-  add(/reserva|emerg.ncia|imprevisto/i,"Reserva de emergência",0.40);
-  add(/cors|comando/i,"Kit de comando do Corsa",selectedMonth<"2027-04"?0.35:0.20);
-  add(/nordeste|casamento/i,"Viagem do casamento",selectedMonth<"2027-06"?0.25:0.30);
-  add(/aparecida/i,"Viagem a Aparecida",0.15);
-  add(/natal/i,"Natal",0.10);
-  if(!priorities.length)priorities.push({label:"Manter como saldo livre",weight:1});
-  const totalWeight=priorities.reduce((s,x)=>s+x.weight,0);
-  const items=[{label:"Manter livre como proteção do mês",value:fmt(keepFree)}];
-  priorities.forEach(p=>{const amount=distributable*p.weight/totalWeight;if(amount>=1)items.push({label:p.label,value:fmt(amount),note:"Sugestão flexível, não é depósito obrigatório."})});
-  const next=(state.events||[]).filter(e=>e.month&&e.month>=selectedMonth).sort((a,b)=>a.month.localeCompare(b.month))[0];
-  let detail="A proposta preserva 60% do valor restante como folga e considera até 40% para objetivos. Assim, não comprometemos todo o dinheiro que precisa durar até o próximo salário.";
-  if(paidBills)detail+=" "+fmt(paidBills)+" em contas já estão marcadas como pagas; elas continuam consideradas no cálculo para não liberar o mesmo dinheiro duas vezes."; 
-  if(next)detail+=" Próximo compromisso na agenda: "+next.title+" ("+(next.dateLabel||monthLabel(next.month))+"). Confira custos ainda não cadastrados.";
-  return {headline:"Depois das contas pendentes e das estimativas básicas, há "+fmt(flexible)+" para organizar.",detail,items,tone:"positive"};
+ const income=Number(plan?.amount||0);
+ const committed=monthBills.reduce((s,b)=>s+Number(b.amount||0),0);
+ const paid=monthBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount||0),0);
+ const grocery=Number(plan?.groceryBudget??1600),fuel=Number(plan?.fuelBudget??175);
+ const remaining=income-committed-grocery-fuel;
+ if(!income)return {headline:"Ainda falta informar a renda prevista.",detail:"Cadastre a entrada esperada para acompanhar o mês com segurança.",items:[],tone:"neutral"};
+ const next=(state.events||[]).filter(e=>e.month&&e.month>=selectedMonth).sort((a,b)=>a.month.localeCompare(b.month))[0];
+ let detail=remaining>=0
+  ?"O foco é pagar os compromissos, cobrir mercado e combustível e preservar dinheiro disponível até o próximo salário."
+  :"As contas e despesas essenciais estimadas ultrapassam a entrada prevista. Evite novos compromissos e revise os valores antes de separar dinheiro.";
+ if(next)detail+=" Próximo evento importante: "+next.title+" ("+(next.dateLabel||monthLabel(next.month))+").";
+ return {headline:"Resumo de "+monthLabel(selectedMonth)+": "+(remaining>=0?"organização e proteção do saldo.":"atenção ao orçamento."),detail,items:[
+  {label:"Entrada prevista",value:money(income)},
+  {label:"Contas do mês",value:money(committed),note:paid>0?money(paid)+" já marcados como pagos":"Acompanhe os vencimentos"},
+  {label:"Mercado + combustível estimados",value:money(grocery+fuel)},
+  {label:"Saldo após essas previsões",value:money(remaining),note:"Estimativa antes de outros gastos variáveis"}
+ ],tone:remaining>=0?"positive":"caution"};
 }
 function normalizeMarketName(value){return String(value||"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ")}
 function marketBaseUnit(unit){return unit==="g"?"kg":unit==="ml"?"L":unit||"un."}
@@ -335,8 +333,9 @@ function goalArtwork(kind){
 }
 function fundCardHTML(f){
  const p=f.target?Math.min(100,Number(f.saved||0)/f.target*100):0;
+ const monthly=Number(f.monthlyDestinations?.[selectedMonth]||0);
  const colors={birthday:"fund-peach",wardrobe:"fund-lilac",car:"fund-sage",trip:"fund-blue",aparecida:"fund-gold",christmas:"fund-rose",reserve:"fund-mint"};
- return `<article class="fund-card ${colors[f.theme]||"fund-sage"}"><button type="button" class="fund-card-button" data-fund-open="${esc(f.id)}"><span class="fund-card-art">${esc(f.icon||"🏦")}</span><span class="fund-card-status">${Number(f.saved||0)>0?"Em andamento":"Planejada"}</span><strong class="fund-card-name">${esc(f.name)}</strong><span class="fund-card-description">${esc(f.note||"Um passo de cada vez.")}</span><span class="fund-card-values"><strong>${money(f.saved||0)}</strong><small>${f.target? "de "+money(f.target):"meta a definir"}</small></span><span class="fund-progress"><i style="width:${p}%"></i></span><span class="fund-card-action">Abrir caixinha <b>↗</b></span></button></article>`;
+ return `<article class="fund-card ${colors[f.theme]||"fund-sage"}"><button type="button" class="fund-card-button" data-fund-open="${esc(f.id)}"><span class="fund-card-art">${esc(f.icon||"🏦")}</span><span class="fund-card-status">${Number(f.saved||0)>0?"Em andamento":"Planejada"}</span><strong class="fund-card-name">${esc(f.name)}</strong><span class="fund-card-description">${esc(f.note||"Um passo de cada vez.")}</span><span class="fund-card-values"><strong>${money(f.saved||0)}</strong><small>${f.target? "de "+money(f.target):"meta a definir"}</small></span><span class="fund-card-destination"><small>${monthly>0?"DESTINAR EM "+monthLabel(selectedMonth).toUpperCase():"SEM APORTE PREVISTO NO MÊS"}</small><strong>${monthly>0?money(monthly):(f.id==="seed-fund-emergency-2027"?"Manter R$ 1.000 livres":"R$ 0,00")}</strong></span><span class="fund-progress"><i style="width:${p}%"></i></span><span class="fund-card-action">Abrir caixinha <b>↗</b></span></button></article>`;
 }
 function renderFundCards(){
  const funds=(state.funds||[]).filter(f=>f.kind==="savings");
@@ -347,7 +346,7 @@ function renderFundCards(){
 function openFundDetail(fund){
  const pct=fund.target?Math.min(100,Number(fund.saved||0)/fund.target*100):0;
  $("#fundDetailTitle").textContent=fund.name;$("#fundDetailTitle").dataset.fundId=fund.id;
- $("#fundDetailBody").innerHTML=`<div class="fund-detail-hero"><span>${esc(fund.icon||"🏦")}</span><div><strong>${money(fund.saved||0)}</strong><small>${fund.target?"de "+money(fund.target)+" guardados":"Objetivo ainda sem valor definido"}</small></div></div><p class="fund-detail-description">${esc(fund.description||fund.note||"Guarde um pouco de cada vez.")}</p><div class="fund-detail-progress"><div class="goal-meta"><span>Progresso</span><strong>${pct.toFixed(0)}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div><div class="fund-detail-location"><span>🏦 Onde está guardado?</span><strong>${esc(fund.account||"Ainda não informado")}</strong></div><form id="fundDepositForm" class="fund-deposit-form"><label>Quanto você já guardou? (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 100,00" required></label><label>Onde guardou?<input name="account" value="${esc(fund.account==="A definir"?"":fund.account||"")}" placeholder="Ex.: Caixinha do Nubank"></label><button class="button primary" type="submit">✓ Já guardei esse valor</button><small>Registre aqui depois de separar ou transferir o dinheiro. O planner acompanha, mas não movimenta sua conta bancária.</small></form>`;
+ $("#fundDetailBody").innerHTML=`<div class="fund-detail-hero"><span>${esc(fund.icon||"🏦")}</span><div><strong>${money(fund.saved||0)}</strong><small>${fund.target?"de "+money(fund.target)+" guardados":"Objetivo ainda sem valor definido"}</small></div></div><p class="fund-detail-description">${esc(fund.description||fund.note||"Guarde um pouco de cada vez.")}</p><div class="fund-detail-monthly"><span>Destinar em ${esc(monthLabel(selectedMonth))}</span><strong>${money(fund.monthlyDestinations?.[selectedMonth]||0)}</strong></div><div class="fund-detail-progress"><div class="goal-meta"><span>Progresso</span><strong>${pct.toFixed(0)}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div><div class="fund-detail-location"><span>🏦 Onde está guardado?</span><strong>${esc(fund.account||"Ainda não informado")}</strong></div><form id="fundDepositForm" class="fund-deposit-form"><label>Quanto você já guardou? (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 100,00" required></label><label>Onde guardou?<input name="account" value="${esc(fund.account==="A definir"?"":fund.account||"")}" placeholder="Ex.: Caixinha do Nubank"></label><button class="button primary" type="submit">✓ Já guardei esse valor</button><small>Registre aqui depois de separar ou transferir o dinheiro. O planner acompanha, mas não movimenta sua conta bancária.</small></form>`;
  $("#fundDetailDialog").showModal();
 }
 function render(){
@@ -365,7 +364,9 @@ function render(){
   const q=$("#movementSearch")?.value||"";const typ=$("#typeFilter")?.value||"todos";const filtered=state.movements.filter(m=>(typ==="todos"||m.type===typ)&&(`${m.description} ${m.category}`).toLowerCase().includes(q.toLowerCase()));$("#movementList").innerHTML=filtered.length?filtered.map(m=>movementHTML(m,true)).join(""):empty("🧾","Nada encontrado","Adicione um lançamento ou ajuste a busca.");
   $("#billList").innerHTML=monthBills.length?monthBills.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).map(b=>{const last=b.kind==="installment"&&b.installmentTotal&&b.installmentTotal-b.installmentNumber<=2;const cls=b.paid?"is-paid":last?"kind-last":`kind-${b.kind||"fixed"}`;const kind=b.kind==="installment"?`Parcela ${b.installmentNumber}/${b.installmentTotal||"?"}`:b.kind==="variable"?"Variável":"Fixa";const status=b.paid?"Pago":b.due&&b.due<today?"Atrasada":"Pendente";return `<article class="bill-row ${cls}"><div class="movement-main"><strong>${esc(b.name)}</strong><div class="bill-meta"><span class="bill-tag">${kind}</span><span class="bill-status">${b.due?`Vence em ${dateBR(b.due)}`:"Vencimento a confirmar"} · ${status}</span></div><small>${esc(b.member||"Você")}${b.recurring?" · Conta mensal":""}</small></div><strong class="movement-amount">${money(b.amount)}</strong><div class="bill-actions">${b.kind==="variable"?`<button type="button" data-edit-bill="${b.id}">Ajustar valor</button>`:""}<button type="button" data-paid="${b.id}">${b.paid?"Desfazer pagamento":"Marcar como pago"}</button></div></article>`}).join(""):empty("📅","Nenhuma conta neste mês","Adicione aluguel, energia, internet ou outros compromissos.");
   $("#fundList").innerHTML="";renderFundCards();
-   $("#goalList").innerHTML=state.goals.length?state.goals.map(g=>{let p=g.target?Math.min(100,g.saved/g.target*100):0;const theme=g.theme||"other",subtitle=g.target?`${money(g.target)} para realizar`:"Valor a definir";const art={"seed-goal-car":["car",goalArtwork("car")],"seed-goal-nordeste":["nordeste",goalArtwork("nordeste")],"seed-goal-aparecida":["aparecida","https://images.a12.com/source/files/c/368274/Santuario-Nacional-457383_1280-854-0-0.jpg"],"seed-goal-cecilia":["birthday",goalArtwork("birthday")],"seed-goal-christmas":["christmas",goalArtwork("christmas")],"seed-goal-reserve":["reserve",goalArtwork("reserve")],"seed-goal-work":["work",goalArtwork("work")]}[g.id]||[theme,goalArtwork("work")];const status=Number(g.saved||0)>0?"Em andamento":"Planejada";return `<article class="goal-card goal-art-${art[0]}" data-theme="${esc(theme)}"><button type="button" class="goal-card-button" data-goal-detail="${esc(g.id)}"><img class="goal-card-image" src="${art[1]}" alt="${g.id==="seed-goal-aparecida"?"Fotografia do Santuário Nacional de Aparecida":""}" loading="lazy" decoding="async"><span class="goal-card-shade"></span><span class="goal-status">${status}</span><span class="goal-open-hint">Ver detalhes ↗</span><div class="goal-card-content"><h3 class="goal-card-title">${esc(g.name)}</h3><div class="goal-card-subtitle">${esc(subtitle)}</div><div class="goal-card-footer"><strong>${money(g.saved)} guardados</strong><small>${p.toFixed(0)}% concluído</small></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div></div></button></article>`}).join(""):empty("🌱","Vamos plantar nossos primeiros planos?","Crie uma meta para começar.");
+   const fundGoalIds=new Set(["seed-goal-cecilia","seed-goal-car","seed-goal-nordeste","seed-goal-aparecida","seed-goal-christmas","seed-goal-reserve"]);
+  const visibleGoals=state.goals.filter(g=>!fundGoalIds.has(g.id));
+  $("#goalList").innerHTML=visibleGoals.length?visibleGoals.map(g=>{let p=g.target?Math.min(100,g.saved/g.target*100):0;const theme=g.theme||"other",subtitle=g.target?`${money(g.target)} para realizar`:"Valor a definir";const art={"seed-goal-car":["car",goalArtwork("car")],"seed-goal-nordeste":["nordeste",goalArtwork("nordeste")],"seed-goal-aparecida":["aparecida","https://images.a12.com/source/files/c/368274/Santuario-Nacional-457383_1280-854-0-0.jpg"],"seed-goal-cecilia":["birthday",goalArtwork("birthday")],"seed-goal-christmas":["christmas",goalArtwork("christmas")],"seed-goal-reserve":["reserve",goalArtwork("reserve")],"seed-goal-work":["work",goalArtwork("work")]}[g.id]||[theme,goalArtwork("work")];const status=Number(g.saved||0)>0?"Em andamento":"Planejada";return `<article class="goal-card goal-art-${art[0]}" data-theme="${esc(theme)}"><button type="button" class="goal-card-button" data-goal-detail="${esc(g.id)}"><img class="goal-card-image" src="${art[1]}" alt="${g.id==="seed-goal-aparecida"?"Fotografia do Santuário Nacional de Aparecida":""}" loading="lazy" decoding="async"><span class="goal-card-shade"></span><span class="goal-status">${status}</span><span class="goal-open-hint">Ver detalhes ↗</span><div class="goal-card-content"><h3 class="goal-card-title">${esc(g.name)}</h3><div class="goal-card-subtitle">${esc(subtitle)}</div><div class="goal-card-footer"><strong>${money(g.saved)} guardados</strong><small>${p.toFixed(0)}% concluído</small></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div></div></button></article>`}).join(""):empty("🌱","Nenhum projeto adicional por enquanto","As metas que têm caixinha aparecem acima; crie aqui outros projetos da família.");
   $("#receiptList").innerHTML=state.receipts.length?state.receipts.map(r=>`<div class="receipt-row"><div class="movement-icon">🧾</div><div class="movement-main"><strong>${esc(r.name)}</strong><small>${dateBR(r.date)} · ${esc(r.status)}</small></div></div>`).join(""):empty("🛍️","Nenhuma nota adicionada","Suas compras aparecerão aqui.");
   const events=(state.events||[]).slice().sort((a,b)=>(a.month||"").localeCompare(b.month||""));
   $("#agendaList").innerHTML=events.length?events.map(ev=>`<article class="agenda-item"><div class="agenda-date">${esc(ev.dateLabel||ev.month||"A definir")}</div><div><h3>${ev.type==="birthday"?"🎂":ev.type==="trip"?"🧳":"🎄"} ${esc(ev.title)}</h3><p>${esc(ev.details)}</p>${ev.approximate?"<small>Data aproximada — confirmar antes de reservar.</small>":""}</div></article>`).join(""):empty("🗓️","Nenhuma data cadastrada","Adicione os próximos compromissos da família.");
