@@ -180,6 +180,70 @@
   .month-planner .panel-heading{flex-direction:column}
   .month-planner .panel-heading .month-actions{width:100%}
 }
+
+
+/* Chat: experiência de conversa */
+.chat-welcome{background:linear-gradient(120deg,#294c3c 0%,#3c6650 100%);border-radius:24px;padding:30px 34px;color:#fff;display:flex;align-items:center;justify-content:space-between;min-height:190px;overflow:hidden;position:relative;margin-bottom:18px;box-shadow:0 16px 34px rgba(41,76,60,.12)}
+.chat-welcome:after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:85px;top:-100px}
+.chat-welcome h2{font:800 clamp(23px,3vw,31px) Manrope;line-height:1.22;margin:10px 0;color:#fff}
+.chat-welcome p{font-size:13px;line-height:1.6;color:#e0e9df;margin:0;max-width:520px}
+.chat-welcome-art{font-size:88px;opacity:.88;transform:rotate(-9deg);padding:0 28px;z-index:1}
+.chat-workspace{max-width:1050px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.chat-topline{display:flex;justify-content:space-between;align-items:center;padding:17px 23px;border-bottom:1px solid #f0eee8;background:#fff}
+.chat-topline>div{display:grid;grid-template-columns:10px auto;column-gap:9px;align-items:center}
+.chat-topline strong{font:800 13px Manrope}.chat-topline small{grid-column:2;color:var(--muted);font-size:10px;margin-top:2px}
+.chat-online-dot{width:8px;height:8px;background:#7eaf83;border-radius:50%;box-shadow:0 0 0 4px #edf5ed}
+.chat-workspace .chat-messages{max-height:52vh;min-height:260px;padding:22px 24px;margin:0;gap:16px;background:linear-gradient(#fff,#fdfcf9)}
+.chat-message{padding:0;gap:10px;align-items:flex-start;max-width:90%}
+.chat-message.user{margin-left:auto;flex-direction:row-reverse}
+.chat-avatar{flex:0 0 34px;font-size:15px}
+.chat-bubble{min-width:0;background:#f5f7f2;border:1px solid #edf0e9;border-radius:4px 17px 17px 17px;padding:12px 15px;max-width:100%}
+.chat-message.user .chat-bubble{background:#edf3ec;border-color:#e2ebe0;border-radius:17px 4px 17px 17px}
+.chat-bubble strong{font:800 11px Manrope;color:var(--green)}
+.chat-bubble p{font-size:13px;line-height:1.7;color:#536258;margin:6px 0 0;overflow-wrap:anywhere}
+.chat-prompt-area{padding:16px 23px 20px;border-top:1px solid #f0eee8;background:#fff}
+.chat-prompt-label,.draft-kicker{font:800 9px Manrope;letter-spacing:1px;color:#91a08f;margin-bottom:10px}
+.chat-suggestions{margin:0 0 14px;gap:7px}
+.chat-suggestions button{font-size:11px;padding:8px 12px;border-radius:20px;background:#faf9f5;transition:.18s}
+.chat-suggestions button:hover{background:#edf2eb;border-color:#cbd9ca}
+.chat-input{display:flex;gap:9px;background:#f7f8f4;border:1px solid #e8ede5;border-radius:15px;padding:6px}
+.chat-input input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;padding:10px 12px;font-size:13px}
+.chat-input .button{border-radius:11px;padding:11px 17px}
+.chat-footnote{display:flex;align-items:flex-start;gap:7px;margin:12px 2px 7px;color:#8a978d;font-size:10px;line-height:1.45}
+.chat-prompt-area #aiStatus{display:block;font-size:10px}
+.chat-draft{margin-top:12px;background:#fff;border:1px solid #e7d9b5;border-radius:13px;padding:13px}
+.chat-draft>strong{display:block;font:800 14px Manrope;color:var(--ink);margin-bottom:9px}
+.draft-details{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.draft-details span{font-size:10px;background:#f5f3eb;border-radius:20px;padding:6px 9px;color:#647268}
+.draft-details span:first-child{font-weight:900;color:var(--green)}
+.draft-actions{display:flex;gap:8px;flex-wrap:wrap}
+.draft-actions .button{font-size:10px;padding:9px 12px}
+.chat-send-spinner{display:inline-block;width:10px;height:10px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:chatspin .7s linear infinite}
+@keyframes chatspin{to{transform:rotate(360deg)}}
+@media(max-width:680px){.chat-welcome{padding:22px 20px;min-height:160px;border-radius:19px}.chat-welcome-art{font-size:55px;padding:0 3px}.chat-welcome p{font-size:11px;max-width:245px}.chat-workspace{border-radius:17px}.chat-topline{padding:14px 15px}.chat-workspace .chat-messages{padding:17px 13px;min-height:230px;max-height:48vh}.chat-message{max-width:100%}.chat-bubble{padding:10px 12px}.chat-bubble p{font-size:12px}.chat-prompt-area{padding:14px 12px 16px}.chat-suggestions{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.chat-suggestions button{white-space:nowrap;flex:0 0 auto}.chat-input{gap:4px}.chat-input .button{padding:10px 12px}.chat-footnote{font-size:9px}}
+
+
+/* Chat em formato de mensageiro: conversa contínua, sem banner que empurra as mensagens para baixo. */
+#view-chat{min-height:calc(100dvh - 120px)}
+#view-chat>.chat-workspace{height:calc(100dvh - 190px);min-height:440px;display:flex;flex-direction:column;max-width:1050px}
+#view-chat .chat-topline{flex:0 0 auto}
+#view-chat .chat-messages{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+#view-chat .chat-prompt-area{flex:0 0 auto;position:sticky;bottom:0;z-index:2;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#view-chat .chat-suggestions[hidden]{display:none}
+#view-chat .chat-prompt-label{letter-spacing:.7px}
+.chat-typing .chat-bubble p{color:#829184}
+.typing-dots:after{content:"";display:inline-block;width:18px;text-align:left;animation:typingdots 1.2s steps(4,end) infinite}
+@keyframes typingdots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+@media(max-width:680px){
+  #view-chat{min-height:0}
+  #view-chat>.chat-workspace{height:calc(100dvh - 165px);min-height:390px;border-radius:16px}
+  #view-chat .chat-workspace .chat-messages{max-height:none;min-height:0;padding:15px 11px}
+  #view-chat .chat-prompt-area{padding:11px 10px max(12px,env(safe-area-inset-bottom))}
+  #view-chat .chat-topline{padding:12px}
+  #view-chat .chat-prompt-label{margin-bottom:7px}
+  #view-chat .chat-footnote{margin-top:8px}
+}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -611,15 +675,20 @@
     googleProvider.setCustomParameters({ prompt: 'select_account' });
     const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // No iOS instalado, o fluxo de redirect pode ficar preso no retorno do
+    // domínio firebaseapp.com. Use popup dentro do gesto do usuário.
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     googleButton.addEventListener('click', async () => {
       errorBox.textContent = '';
       googleButton.disabled = true;
       googleButton.textContent = 'Conectando ao Google…';
       try {
-        if (isMobileBrowser) {
+        if (isMobileBrowser && !isStandaloneApp) {
           await signInWithRedirect(auth, googleProvider);
           return;
         }
+        // Safari instalado (PWA) e desktop: popup para evitar o retorno
+        // silencioso do redirect no contexto standalone do iOS.
         await signInWithPopup(auth, googleProvider);
       } catch (e) {
         showError(e);
