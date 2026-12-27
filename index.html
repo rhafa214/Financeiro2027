@@ -980,18 +980,26 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
     window.__plannerAuthModuleReady = false;
     window.addEventListener('error', event => {
       const box = document.getElementById('authError');
-      if (box && !window.__plannerAuthModuleReady) box.textContent = 'O componente de login não carregou: ' + (event.message || 'erro ao carregar scripts') + '. Atualize a página e tente novamente.';
+      if (box && !window.__plannerAuthModuleReady) {
+        const reason = event.error;
+        const detail = [event.filename, reason && reason.stack].filter(Boolean).join(' | ');
+        box.textContent = 'O componente de login não carregou: ' + (event.message || 'erro ao carregar scripts') + (detail ? ' | Detalhes: ' + detail : '') + '.';
+      }
     });
     window.addEventListener('unhandledrejection', event => {
       const box = document.getElementById('authError');
-      if (box && !window.__plannerAuthModuleReady) { const reason = event.reason; box.textContent = 'Falha ao iniciar o Firebase: ' + (reason && (reason.message || reason.code) || String(reason)) + '.'; }
+      if (box && !window.__plannerAuthModuleReady) {
+        const reason = event.reason;
+        const detail = reason && reason.stack ? ' | Detalhes: ' + reason.stack : '';
+        box.textContent = 'Falha ao iniciar o Firebase: ' + (reason && (reason.message || reason.code) || String(reason)) + detail + '.';
+      }
     });
     document.addEventListener('click', event => {
       const button = event.target.closest('#googleSignIn, #emailSignIn');
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=39"></script>
+  <script src="./app.js?v=40"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
