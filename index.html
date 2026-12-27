@@ -775,7 +775,65 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 .savings-dashboard-panel .fund-card-destination strong{font-size:13px}
 @media(max-width:680px){.fund-card-destination{padding:7px 8px}.fund-card-destination strong{font-size:14px}}
 
-</style>
+
+/* Ajustes solicitados: cabeçalho compacto, perfil em painel e caixinhas com ícones vetoriais */
+@media(max-width:680px){
+  .topbar{position:relative!important;top:auto!important;z-index:2!important;margin:0 -14px 10px!important;padding:5px 12px!important;min-height:54px;gap:8px!important;background:rgba(247,243,234,.96)!important;border-bottom:1px solid rgba(233,229,219,.65);box-shadow:none!important}
+  .topbar>div:first-of-type{min-width:0}
+  .topbar .eyebrow{font-size:7px;letter-spacing:.8px;line-height:1.2}
+  .topbar h1{font-size:clamp(14px,4vw,17px)!important;line-height:1.2!important;margin:2px 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mobile-menu-toggle{width:35px!important;height:35px!important;border-radius:11px!important;font-size:19px!important;box-shadow:none!important}
+  .top-actions{gap:0!important}
+  .avatar.family-profile-button{width:35px!important;height:35px!important;flex:0 0 35px;font-size:18px}
+  .main{padding-top:8px!important}
+}
+.profile-dialog{max-width:370px;padding:22px}
+.profile-dialog-family{display:flex;align-items:center;gap:13px;padding:14px;background:#f5f8f3;border:1px solid #e8eee6;border-radius:15px;margin:6px 0 14px}
+.profile-dialog-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:16px;overflow:hidden;background:#e4eee3;color:#315b43;display:grid;place-items:center;font-size:25px}
+.profile-dialog-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-dialog-family strong,.profile-dialog-family small{display:block}
+.profile-dialog-family strong{font:800 14px Manrope;color:#294c3c}
+.profile-dialog-family small{font-size:11px;color:#829184;margin-top:4px}
+.profile-connection-row{display:flex;align-items:center;gap:11px;padding:10px 3px 14px}
+.profile-connection-row>div{display:flex;flex-direction:column;gap:3px}
+.profile-connection-row strong{font-size:12px;color:#294c3c}
+.profile-connection-row small{font-size:10px;color:#829184}
+.profile-connection-dot{width:9px;height:9px;border-radius:50%;background:#d9a75d;flex:0 0 9px}
+.profile-change-photo,.profile-signout{width:100%;min-height:43px;margin-top:8px}
+.fund-card-art{display:grid!important;place-items:center;width:43px;height:43px;border-radius:14px;background:rgba(255,255,255,.66);color:#315b43;font-size:0!important;margin-bottom:12px!important}
+.fund-card-art svg{width:25px;height:25px;display:block}
+.fund-detail-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#edf4ed;color:#315b43}
+.fund-detail-icon svg{width:27px;height:27px}
+.bill-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.bill-total-card{position:relative;overflow:hidden}
+.bill-total-card:before{content:"";width:4px;position:absolute;inset:0 auto 0 0;background:#a9b9a9}
+.bill-paid-card:before{background:#62a878}
+.bill-pending-card:before{background:#d5a064}
+@media(max-width:680px){
+  .bills-view{gap:11px!important}
+  .bills-heading{align-items:center}
+  .bills-heading h2{font-size:20px!important}
+  .bills-heading p{font-size:11px!important;max-width:230px}
+  .bills-heading .button{font-size:10px!important;min-height:38px;padding:8px 9px!important}
+  .bills-month-bar{padding:7px 9px!important}
+  .bill-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .bill-total-card{padding:11px 7px 10px 10px!important;gap:5px!important;border-radius:12px!important;min-height:83px;justify-content:center}
+  .bill-total-card span{font-size:9px!important;line-height:1.2}
+  .bill-total-card strong{font-size:clamp(13px,3.8vw,16px)!important;line-height:1.15!important;letter-spacing:-.45px!important}
+  .bill-total-card small{font-size:8px!important}
+  .bills-list-panel{padding:13px 10px!important}
+  .bill-row{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"main amount" "actions actions"!important}
+  .bill-row .movement-amount{text-align:right!important;max-width:116px!important;font-size:15px!important}
+}
+@media(max-width:370px){
+  .bill-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .bill-total-card{padding:9px 5px 9px 8px!important;min-height:78px}
+  .bill-total-card span{font-size:8px!important}
+  .bill-total-card strong{font-size:12px!important}
+  .bill-total-card small{font-size:7px!important}
+}
+
+  </style>
   <title>Planner Financeiro Familiar</title>
 </head>
 <body>
@@ -829,9 +887,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
           <h1 id="pageTitle">Bom dia! ☀️</h1>
         </div>
         <div class="top-actions">
-          <span class="connection-pill" id="connectionPill">● Offline pronto</span>
-          <button class="button secondary logout-button" id="signOutButton" type="button" title="Sair da conta">↪ Sair</button>
-          <button class="avatar family-profile-button" id="profileButton" type="button" title="Adicionar ou trocar foto da família" aria-label="Adicionar foto da família"><img id="profilePhoto" alt="Foto da família" hidden><span id="profileFallback">+</span></button><input id="familyPhotoInput" type="file" accept="image/*" hidden>
+          <button class="avatar family-profile-button" id="profileButton" type="button" title="Opções da família" aria-label="Abrir opções da família"><img id="profilePhoto" alt="Foto da família" hidden><span id="profileFallback">+</span></button><input id="familyPhotoInput" type="file" accept="image/*" hidden>
         </div>
       </header>
 
@@ -1033,6 +1089,13 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       <div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button><button class="button primary" type="submit">Criar meta</button></div>
     </form>
   </dialog>
+  <dialog id="profileDialog" class="dialog profile-dialog">
+    <div class="dialog-heading"><div><span class="eyebrow">ESPAÇO DA FAMÍLIA</span><h2>Perfil e conexão</h2></div><button type="button" class="close-button" data-close aria-label="Fechar">×</button></div>
+    <div class="profile-dialog-family"><div class="profile-dialog-avatar"><img id="profileDialogPhoto" alt="Foto da família" hidden><span id="profileDialogFallback">＋</span></div><div><strong id="profileDialogFamilyName">Nossa família</strong><small>Foto e acesso da família</small></div></div>
+    <div class="profile-connection-row"><span class="profile-connection-dot" id="profileConnectionDot"></span><div><strong id="connectionPill">● Offline pronto</strong><small>Estado da conexão com a internet</small></div></div>
+    <button class="button secondary profile-change-photo" id="changeFamilyPhotoButton" type="button">Atualizar foto do perfil</button>
+    <button class="button danger profile-signout" id="signOutButton" type="button">↪ Sair da conta</button>
+  </dialog>
   <dialog id="fundDetailDialog" class="dialog fund-detail-dialog"><div class="fund-detail-content"><div class="dialog-heading"><div><span class="eyebrow">CAIXINHA DA FAMÍLIA</span><h2 id="fundDetailTitle">Detalhes da caixinha</h2></div><button type="button" class="close-button" data-close>×</button></div><div id="fundDetailBody"></div></div></dialog>
   <dialog id="goalDetailDialog" class="dialog goal-detail-dialog"><div class="goal-detail-content"><div class="dialog-heading"><div><span class="eyebrow">PLANO DA FAMÍLIA</span><h2 id="goalDetailTitle">Detalhes da meta</h2></div><button type="button" class="close-button" data-close>×</button></div><div id="goalDetailBody"></div></div></dialog>
   <div id="toast" class="toast" role="status"></div>
@@ -1060,7 +1123,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=52"></script>
+  <script src="./app.js?v=53"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
