@@ -617,14 +617,6 @@ $("#receiptQrImage").addEventListener("change",async e=>{
  }finally{if(bitmap)bitmap.close();e.target.value=""}
 });
 $("#receiptDiagnosticPanel").addEventListener("click",async e=>{
- const official=e.target.closest("#openReceiptOfficial");
- if(official){
-  e.preventDefault();
-  const destination=official.href;
-  const opened=window.open(destination,"_blank","noopener,noreferrer");
-  if(!opened)window.location.assign(destination);
-  return;
- }
  if(e.target.closest("#copyReceiptDiagnostic")){
   try{await navigator.clipboard.writeText(latestReceiptDiagnostic());toast("Diagnóstico copiado. Cole aqui na conversa.");}
   catch{toast("Não foi possível copiar. Tente novamente pelo Safari.");}
