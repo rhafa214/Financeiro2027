@@ -1180,6 +1180,20 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
   .dashboard-plan-stat span{font-size:10px!important}
 }
 
+
+/* Identidade própria das quatro caixinhas principais — não altera dados nem aportes */
+.fund-card-art{background:rgba(255,255,255,.72)!important}
+.fund-card-art svg{opacity:1!important;width:29px!important;height:29px!important;display:block!important}
+.fund-card-art:before,.fund-card-art:after{display:none!important;content:none!important}
+.fund-card-button[data-fund-open="seed-fund-cecilia-own"] .fund-card-art{background:linear-gradient(145deg,#fff0e8,#f6d6c6)!important;color:#b96f55!important}
+.fund-card-button[data-fund-open="seed-fund-car-kit"] .fund-card-art{background:linear-gradient(145deg,#edf3e8,#d8e6d4)!important;color:#477653!important}
+.fund-card-button[data-fund-open="seed-fund-nordeste"] .fund-card-art{background:linear-gradient(145deg,#e8f2f8,#d2e5ef)!important;color:#477f9b!important}
+.fund-card-button[data-fund-open="seed-fund-aparecida"] .fund-card-art{background:linear-gradient(145deg,#f8f0d9,#eddfb2)!important;color:#a17b37!important}
+.fund-card-button[data-fund-open="seed-fund-cecilia-own"]{background:linear-gradient(155deg,#fffaf6,#fff1e9)!important}
+.fund-card-button[data-fund-open="seed-fund-car-kit"]{background:linear-gradient(155deg,#fbfdf9,#edf4eb)!important}
+.fund-card-button[data-fund-open="seed-fund-nordeste"]{background:linear-gradient(155deg,#fbfdff,#edf5f9)!important}
+.fund-card-button[data-fund-open="seed-fund-aparecida"]{background:linear-gradient(155deg,#fffdf6,#f7f0dc)!important}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -1494,7 +1508,7 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=67"></script>
+  <script src="./app.js?v=68"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
