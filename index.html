@@ -913,6 +913,154 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
 .acquisition-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.acquisition-card{border:1px solid #e9e6dc;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 20px #314b3510;min-width:0}.acquisition-card.is-bought{opacity:.78}.acquisition-card-open{display:block;width:100%;height:100%;padding:0;text-align:left;background:none;border:0;color:inherit;cursor:pointer}.acquisition-image{height:150px;background:linear-gradient(135deg,#e8eee4,#f4e4d7);display:flex;align-items:center;justify-content:center;overflow:hidden}.acquisition-image img{width:100%;height:100%;object-fit:cover}.acquisition-art-fallback{font-size:36px;color:#7f9879}.acquisition-card-body{padding:14px}.acquisition-card-top{display:flex;justify-content:space-between;gap:8px}.acquisition-category,.acquisition-priority{font-size:10px;font-weight:750;color:#718071}.acquisition-card h3{font:800 16px Manrope;color:#294c3c;margin:9px 0 3px}.acquisition-status{font-size:11px;color:#788277;margin:0 0 10px}.acquisition-price{font:800 18px Manrope;color:#294c3c}.acquisition-progress{height:6px;border-radius:20px;background:#eeeadd;overflow:hidden;margin:12px 0 6px}.acquisition-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#789779,#a8b99a)}.acquisition-card-body>small{font-size:10px;color:#7c867a}
 .acquisition-detail-image{height:180px;border-radius:15px;overflow:hidden;background:#edf1e7;display:flex;align-items:center;justify-content:center;margin:12px 0}.acquisition-detail-image img{width:100%;height:100%;object-fit:cover}.acquisition-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acquisition-detail-stats>div{background:#f4f3eb;border-radius:13px;padding:12px}.acquisition-detail-stats small{display:block;color:#758074;font-size:10px}.acquisition-detail-stats strong{font:800 17px Manrope;color:#294c3c}.acquisition-progress.large{height:9px}.acquisition-detail-progress,.acquisition-notes{font-size:12px;color:#6d786c;line-height:1.5}.acquisition-detail-meta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.acquisition-detail-meta span{font-size:10px;background:#f1f0e8;padding:5px 9px;border-radius:20px}.acquisition-dialog{max-width:540px}.acquisition-detail-dialog{max-width:480px}
 @media(max-width:850px){.acquisition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.goals-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.goals-tab{padding:11px 8px;font-size:12px}.acquisitions-hero{padding:17px}.acquisitions-hero p{font-size:12px}.acquisition-summary{gap:7px}.acquisition-summary article{padding:11px 8px}.acquisition-summary small{font-size:9px}.acquisition-summary strong{font-size:13px}.acquisition-grid{gap:9px}.acquisition-image{height:112px}.acquisition-card-body{padding:10px}.acquisition-card h3{font-size:13px}.acquisition-price{font-size:15px}.acquisition-category,.acquisition-priority,.acquisition-card-body>small{font-size:9px}}
+
+/* Redesign premium familiar — dashboard */
+:root{
+ --premium-forest:#294c3c;
+ --premium-forest-deep:#203d30;
+ --premium-sage:#91a994;
+ --premium-paper:#f7f3ea;
+ --premium-line:#e8e9df;
+ --premium-shadow:0 16px 38px rgba(37,67,49,.075),0 2px 7px rgba(37,67,49,.035)
+}
+body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
+.main{padding-top:clamp(25px,3vw,42px)}
+.topbar{margin-bottom:30px}
+#pageTitle{letter-spacing:-.8px;color:var(--premium-forest-deep)}
+.organize-dashboard{gap:22px;max-width:1080px}
+.overview-balance{
+ padding:30px 32px 25px;border-radius:28px;
+ background:radial-gradient(ellipse at 92% 4%,rgba(169,194,163,.2),transparent 35%),linear-gradient(132deg,#315a43 0%,#294c3c 58%,#203c30 100%);
+ box-shadow:0 22px 48px rgba(34,67,47,.19),inset 0 1px 0 rgba(255,255,255,.13)
+}
+.overview-balance:after{width:290px;height:290px;right:-92px;top:-178px;border-color:rgba(255,255,255,.1);box-shadow:0 0 0 32px rgba(255,255,255,.035),0 0 0 66px rgba(255,255,255,.022)}
+.overview-kicker{font-size:10px;letter-spacing:1.35px;color:#d7e4d6}
+.overview-family{font-size:12px;color:#fff;margin-top:7px}
+.overview-count{display:block;margin-top:5px;font-size:10px;color:#c4d5c6}
+.overview-count strong{font-weight:900;color:#fff}
+.overview-mark{width:54px;height:54px;border-radius:18px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.home-illustration{position:relative;display:block;width:31px;height:29px}
+.home-illustration:before{content:"";position:absolute;left:3px;top:2px;width:24px;height:24px;background:#f2d889;border-radius:8px 8px 7px 7px;transform:rotate(45deg);box-shadow:2px 3px 0 rgba(0,0,0,.1)}
+.home-illustration i{position:absolute;z-index:1;left:8px;top:13px;width:16px;height:13px;border-radius:3px 3px 5px 5px;background:#fff4d2}
+.home-illustration b{position:absolute;z-index:2;left:14px;top:17px;width:5px;height:9px;border-radius:3px 3px 0 0;background:#d29b63}
+.overview-balance-value{font-size:clamp(35px,5vw,46px);letter-spacing:-1.8px;margin:21px 0 24px}
+.overview-balance-bottom{gap:42px;padding-top:18px;border-color:rgba(255,255,255,.16)}
+.overview-balance-bottom>div span{font-size:11px;color:#d2dfd3}
+.overview-balance-bottom>div strong{font-size:16px;margin-top:6px}
+.overview-add{width:49px;height:49px;color:var(--premium-forest);box-shadow:0 8px 20px rgba(8,30,18,.22);transition:transform .2s,box-shadow .2s}
+.overview-add:active{transform:scale(.94)}
+.dashboard-shortcuts{gap:13px}
+.shortcut-item{
+ min-height:116px;padding:16px 12px 14px;gap:9px;border:1px solid #e7e9df;border-radius:20px;
+ box-shadow:0 8px 22px rgba(41,76,60,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+.shortcut-item:hover{transform:translateY(-2px);box-shadow:0 13px 26px rgba(41,76,60,.09);border-color:#d7e2d5}
+.shortcut-icon.illustration{position:relative;display:block;overflow:hidden;width:49px;height:49px;flex:0 0 49px;border-radius:17px;background:#eaf1e7;color:inherit;font-size:initial}
+.shortcut-icon.illustration:before,.shortcut-icon.illustration:after,.shortcut-icon.illustration i,.shortcut-icon.illustration b{content:"";position:absolute;display:block}
+.illustration-add{background:#f8e9d9!important}
+.illustration-add:before{left:11px;top:10px;width:25px;height:29px;border-radius:5px;background:#fffdf7;box-shadow:0 3px 0 #e7c8a9;transform:rotate(-7deg)}
+.illustration-add:after{left:17px;top:17px;width:14px;height:3px;border-radius:3px;background:#d68e63;box-shadow:0 7px 0 #e5b18b,0 14px 0 #e5b18b}
+.illustration-add i{z-index:1;right:5px;bottom:7px;width:15px;height:15px;border-radius:50%;background:#315a43;border:2px solid #f8e9d9}
+.illustration-add i:after{content:"";position:absolute;left:5px;top:2px;width:2px;height:8px;background:white;box-shadow:-3px 3px 0 -0.5px white}
+.illustration-wallet{background:#e8f0e6!important}
+.illustration-wallet:before{left:9px;top:13px;width:31px;height:23px;border-radius:6px;background:#52785a;box-shadow:0 4px 0 #345a42}
+.illustration-wallet:after{right:7px;top:19px;width:18px;height:12px;border-radius:4px;background:#e7d29b;border:2px solid #52785a}
+.illustration-wallet i{left:12px;top:8px;width:26px;height:10px;border-radius:5px 5px 2px 2px;background:#9bb89a;transform:rotate(-8deg)}
+.illustration-wallet b{z-index:2;right:12px;top:23px;width:4px;height:4px;border-radius:50%;background:#916c3e}
+.illustration-coins{background:#f8efd9!important}
+.illustration-coins:before{left:9px;bottom:10px;width:29px;height:9px;border-radius:50%;background:#d8ad58;box-shadow:0 -6px 0 #edcf82,0 -12px 0 #d8ad58}
+.illustration-coins:after{left:13px;top:9px;width:22px;height:8px;border-radius:50%;background:#f2d889;border:2px solid #c7953e}
+.illustration-coins i{right:8px;top:7px;width:7px;height:7px;border-radius:50%;background:#9ab79a;box-shadow:-23px 27px 0 -1px #91a994}
+.illustration-goal{background:#f4e8e4!important}
+.illustration-goal:before{left:11px;top:9px;width:27px;height:30px;border-radius:8px 8px 10px 10px;background:#e8b79c;transform:rotate(-7deg);box-shadow:0 4px 0 #c98f75}
+.illustration-goal:after{left:17px;top:16px;width:15px;height:15px;border-radius:50%;background:#fff0d2}
+.illustration-goal i{z-index:1;left:22px;top:20px;width:5px;height:7px;background:#d49b5e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.shortcut-item strong{font:800 12px Manrope;letter-spacing:-.15px}
+.shortcut-item small{font-size:10px;line-height:1.3;color:#8a978b;text-align:center}
+.shortcut-primary{background:linear-gradient(150deg,#315a43,#294c3c);border-color:#315a43;color:#fff}
+.shortcut-primary .illustration-add{box-shadow:0 5px 13px rgba(0,0,0,.12)}
+.shortcut-primary small{color:#d5e2d5}
+.dashboard-plan{padding:27px 29px;border-radius:24px;box-shadow:var(--premium-shadow);border-color:#e8e9df}
+.dashboard-block-heading{margin-bottom:19px}
+.dashboard-block-heading .eyebrow{font-size:9px;letter-spacing:1.2px;color:#89978a}
+.dashboard-block-heading h2{font-size:20px;letter-spacing:-.55px;margin-top:7px}
+.dashboard-plan-grid{gap:13px}
+.dashboard-plan-stat{padding:20px 19px;min-height:132px;border-radius:18px;background:linear-gradient(145deg,#f6f7f1,#f0f3ec);border:1px solid #e9ede5}
+.dashboard-plan-stat:nth-child(2){background:linear-gradient(145deg,#e9f1e7,#f4f7f0);border-color:#e0e9dd}
+.dashboard-plan-stat span{font-size:10px;letter-spacing:.25px;color:#728276}
+.dashboard-plan-stat strong{font-size:clamp(22px,2.5vw,28px);letter-spacing:-.9px;margin:11px 0 7px}
+.dashboard-plan-stat small{font-size:11px;color:#849187}
+.dashboard-commitment-row{margin-top:20px;font-size:12px}
+.dashboard-commitment-row strong{font-size:13px}
+.dashboard-plan-track{height:9px;border-radius:20px;background:#edf0e9;margin:11px 0 9px}
+.dashboard-plan-track .progress-fill{background:linear-gradient(90deg,#91a994,#477b56);border-radius:20px}
+.dashboard-plan-bottom{margin-top:12px}
+.dashboard-plan-bottom small{font-size:10px;max-width:65%}
+.dashboard-plan-bottom .button{border-radius:12px;padding:10px 15px;min-height:40px}
+.dashboard-received{margin-top:17px;color:#477b56;font-size:11px}
+.savings-dashboard-panel,.dashboard-recent-panel,.dashboard-advice{padding:25px 27px;border-radius:23px;box-shadow:var(--premium-shadow);border-color:#e8e9df}
+.savings-dashboard-panel .dashboard-block-heading h2{font-size:21px}
+.savings-dashboard-panel .dashboard-block-heading p{font-size:12px;line-height:1.5;margin-top:6px;color:#879389}
+.dashboard-recent-panel .dashboard-block-heading h2,.dashboard-advice .dashboard-block-heading h2{font-size:19px}
+.dashboard-recent-panel .movement-row{padding:15px 3px;gap:13px}
+.dashboard-recent-panel .movement-icon{width:43px;height:43px;border-radius:15px;background:#edf2eb}
+.dashboard-recent-panel .movement-main strong{font-size:13px}
+.dashboard-recent-panel .movement-main small{font-size:11px}
+.dashboard-recent-panel .movement-amount{font-size:14px}
+.dashboard-advice{background:radial-gradient(circle at 100% 0%,rgba(242,216,137,.18),transparent 33%),linear-gradient(145deg,#fff,#f4f6ef)}
+.dashboard-advice .advice-summary{padding:19px 20px;border-radius:17px;background:#eaf1e8}
+.dashboard-advice .advice-summary.caution{background:#fff2e4}
+.dashboard-advice .advice-summary strong{font-size:16px}
+.dashboard-advice .advice-summary p{font-size:12px;line-height:1.65;margin-top:9px}
+.dashboard-advice .advice-item{padding:15px;border-radius:14px;background:rgba(255,255,255,.82)}
+.dashboard-family-meta{padding:4px 5px 0;font-size:10px}
+@media(max-width:680px){
+ .main{padding:17px 15px 38px}
+ .topbar{margin-bottom:23px}
+ .organize-dashboard{gap:17px}
+ .overview-balance{padding:23px 21px 20px;border-radius:25px}
+ .overview-kicker{font-size:9px}
+ .overview-family{font-size:11px}
+ .overview-mark{width:46px;height:46px;border-radius:16px}
+ .overview-balance-value{font-size:clamp(32px,8.5vw,39px);margin:20px 0 21px}
+ .overview-balance-bottom{gap:20px;padding-top:16px}
+ .overview-balance-bottom>div span{font-size:10px}
+ .overview-balance-bottom>div strong{font-size:14px}
+ .overview-add{width:45px;height:45px}
+ .dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .shortcut-item{min-height:120px;padding:15px 10px;border-radius:19px}
+ .shortcut-icon.illustration{width:47px;height:47px;flex-basis:47px}
+ .shortcut-item strong{font-size:11px}
+ .shortcut-item small{font-size:9px}
+ .dashboard-plan{padding:22px 19px;border-radius:22px}
+ .dashboard-block-heading h2{font-size:18px}
+ .dashboard-plan-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .dashboard-plan-stat{min-height:125px;padding:16px 12px;border-radius:15px}
+ .dashboard-plan-stat strong{font-size:clamp(19px,5.2vw,24px)}
+ .dashboard-plan-stat span{font-size:9px}
+ .dashboard-plan-stat small{font-size:9px;line-height:1.35}
+ .dashboard-commitment-row{margin-top:18px;font-size:10px}
+ .dashboard-plan-bottom{align-items:flex-start;gap:9px}
+ .dashboard-plan-bottom small{font-size:9px;max-width:58%}
+ .dashboard-plan-bottom .button{font-size:10px}
+ .savings-dashboard-panel,.dashboard-recent-panel,.dashboard-advice{padding:21px 18px;border-radius:21px}
+ .savings-dashboard-panel .dashboard-block-heading h2{font-size:19px}
+ .dashboard-recent-panel .dashboard-block-heading h2,.dashboard-advice .dashboard-block-heading h2{font-size:17px}
+}
+@media(max-width:390px){
+ .overview-balance{padding:21px 17px 18px}
+ .overview-balance-value{font-size:31px}
+ .overview-balance-bottom{gap:13px}
+ .overview-balance-bottom>div strong{font-size:12px}
+ .dashboard-plan-grid{grid-template-columns:1fr}
+ .dashboard-plan-stat{min-height:0}
+ .dashboard-plan-bottom{flex-direction:column}
+ .dashboard-plan-bottom small{max-width:none}
+ .dashboard-plan-bottom .button{width:100%;justify-content:center}
+ .shortcut-item{min-height:112px}
+}
+@media(prefers-reduced-motion:reduce){.shortcut-item,.overview-add{transition:none}}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -976,7 +1124,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
           <section class="overview-balance">
             <div class="overview-balance-top">
               <div><span class="overview-kicker">SALDO REGISTRADO NO MÊS</span><span class="overview-family" id="familyNameCard">Nossa família</span><span class="overview-count"><strong id="countValue">0</strong> lançamentos no mês</span></div>
-              <span class="overview-mark">⌂</span>
+              <span class="overview-mark" aria-hidden="true"><span class="home-illustration"><i></i><b></b></span></span>
             </div>
             <div class="overview-balance-value" id="balanceValue">R$ 0,00</div>
             <div class="overview-balance-bottom">
@@ -988,10 +1136,10 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
           </section>
 
           <section class="dashboard-shortcuts" aria-label="Acesso rápido">
-            <button class="shortcut-item shortcut-primary" id="quickAddBill" type="button"><span class="shortcut-icon">＋</span><strong>Adicionar conta</strong></button>
-            <button class="shortcut-item" data-go="contas" type="button"><span class="shortcut-icon">▤</span><strong>Contas</strong></button>
-            <button class="shortcut-item" data-go="movimentacoes" type="button"><span class="shortcut-icon">⇄</span><strong>Lançamentos</strong></button>
-            <button class="shortcut-item" data-go="metas" type="button"><span class="shortcut-icon">◎</span><strong>Metas</strong></button>
+            <button class="shortcut-item shortcut-primary" id="quickAddBill" type="button"><span class="shortcut-icon illustration illustration-add" aria-hidden="true"><i></i><b></b></span><strong>Adicionar conta</strong><small>Registrar compromisso</small></button>
+            <button class="shortcut-item" data-go="contas" type="button"><span class="shortcut-icon illustration illustration-wallet" aria-hidden="true"><i></i><b></b></span><strong>Contas</strong><small>Ver vencimentos</small></button>
+            <button class="shortcut-item" data-go="movimentacoes" type="button"><span class="shortcut-icon illustration illustration-coins" aria-hidden="true"><i></i><b></b></span><strong>Lançamentos</strong><small>Entradas e saídas</small></button>
+            <button class="shortcut-item" data-go="metas" type="button"><span class="shortcut-icon illustration illustration-goal" aria-hidden="true"><i></i><b></b></span><strong>Metas</strong><small>Planos da família</small></button>
           </section>
 
           <section class="dashboard-plan panel">
@@ -1227,7 +1375,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=65"></script>
+  <script src="./app.js?v=66"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
