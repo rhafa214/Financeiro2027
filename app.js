@@ -268,6 +268,7 @@ $("#goalDetailBody").addEventListener("submit",e=>{
  goal.checklist.push({name,cost:String(data.cost||"A definir").trim()||"A definir",status:"Pendente",actualPaid:0});
  saveState();
  const button=$("#goalList [data-goal-detail='"+CSS.escape(goal.id)+"']");
+ $("#goalDetailDialog").close();
  if(button)button.click();
  toast("Etapa adicionada ao projeto.");
 });
