@@ -1061,6 +1061,125 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
 }
 @media(prefers-reduced-motion:reduce){.shortcut-item,.overview-add{transition:none}}
 
+
+/* Refinamento premium 02 — leitura, planejamento, caixinhas e análise */
+.dashboard-plan .dashboard-block-heading{
+  position:relative;min-height:54px;padding-right:62px;align-items:center
+}
+.dashboard-plan .dashboard-block-heading:after{
+  content:"";position:absolute;right:2px;top:1px;width:48px;height:48px;border-radius:16px;
+  background:linear-gradient(145deg,#f8ead8,#f1d9bd);
+  box-shadow:0 5px 12px rgba(117,83,48,.09),inset 0 1px 0 rgba(255,255,255,.8)
+}
+.dashboard-plan .dashboard-block-heading:before{
+  content:"";position:absolute;z-index:1;right:13px;top:13px;width:26px;height:25px;
+  border-radius:4px 4px 7px 7px;background:#fffdf6;
+  box-shadow:0 3px 0 #d9c6a8,0 -5px 0 -2px #d6a477
+}
+.dashboard-plan .dashboard-block-heading>div{position:relative;z-index:2}
+.dashboard-plan .dashboard-block-heading:before{
+  background:linear-gradient(#fffdf7 0 100%);border-top:5px solid #d9a77a;
+}
+.dashboard-plan .dashboard-block-heading:after{
+  background:radial-gradient(circle at 50% 20%,#fff8e9 0 8%,transparent 9%),linear-gradient(145deg,#f8ead8,#f1d9bd)
+}
+.dashboard-plan-stat{position:relative;overflow:hidden}
+.dashboard-plan-stat:after{
+  content:"";position:absolute;right:12px;top:12px;width:27px;height:27px;border-radius:10px;
+  background:rgba(255,255,255,.58);box-shadow:0 2px 7px rgba(41,76,60,.05)
+}
+.dashboard-plan-stat:first-child:before{
+  content:"";position:absolute;z-index:1;right:19px;top:19px;width:13px;height:13px;
+  border:2px solid #6e9875;border-radius:50%;box-shadow:0 0 0 3px rgba(145,169,148,.13)
+}
+.dashboard-plan-stat:nth-child(2):before{
+  content:"";position:absolute;z-index:1;right:20px;top:18px;width:11px;height:15px;
+  border-radius:3px;background:#d5aa62;box-shadow:4px 3px 0 -1px #91a994
+}
+.fund-card-button{
+  position:relative;overflow:hidden;border:1px solid rgba(75,105,78,.12)!important;
+  border-radius:20px!important;box-shadow:0 9px 22px rgba(41,76,60,.07),inset 0 1px 0 rgba(255,255,255,.7)!important;
+  transition:transform .2s ease,box-shadow .2s ease!important
+}
+.fund-card-button:active{transform:scale(.985)}
+.fund-card-art{
+  position:relative!important;overflow:hidden;width:49px!important;height:49px!important;
+  border-radius:17px!important;box-shadow:0 5px 12px rgba(41,76,60,.07);
+  background:linear-gradient(145deg,#fff8e9,#e8eee3)!important
+}
+.fund-card-art svg{opacity:0!important}
+.fund-card-art:before{
+  content:"";position:absolute;left:12px;top:13px;width:25px;height:26px;border-radius:6px 6px 9px 9px;
+  background:linear-gradient(145deg,#9db99a,#62876a);box-shadow:0 4px 0 #496d50
+}
+.fund-card-art:after{
+  content:"";position:absolute;left:10px;top:10px;width:29px;height:7px;border-radius:4px;
+  background:#d8b36e;box-shadow:0 2px 0 rgba(86,91,57,.12)
+}
+.fund-card-art:has(svg) i{display:none}
+.fund-card-status{font-size:10px!important;letter-spacing:.2px}
+.fund-card-name{font-size:14px!important;line-height:1.25!important}
+.fund-card-description{font-size:11px!important;line-height:1.4!important}
+.fund-card-values strong{font-size:17px!important}
+.fund-card-values small{font-size:10px!important}
+.fund-card-destination small{font-size:9px!important}
+.fund-card-destination strong{font-size:15px!important}
+.fund-card-action{font-size:10px!important}
+.dashboard-advice .dashboard-block-heading{position:relative;padding-right:55px;min-height:48px}
+.dashboard-advice .advice-icon{
+  position:absolute;right:0;top:0;width:45px;height:45px;border-radius:15px;
+  display:grid;place-items:center;font-size:0!important;
+  background:linear-gradient(145deg,#f7efd6,#e4eddf);
+  box-shadow:0 5px 13px rgba(41,76,60,.07)
+}
+.dashboard-advice .advice-icon:before{
+  content:"";width:22px;height:27px;border-radius:100% 0 100% 0;
+  background:linear-gradient(145deg,#a8c29b,#5f8b68);transform:rotate(-35deg);
+  box-shadow:5px 5px 0 -3px #d4ad68
+}
+.dashboard-advice .advice-summary strong{font-size:17px}
+.dashboard-advice .advice-summary p{font-size:13px;line-height:1.7}
+.dashboard-advice .advice-item{font-size:12px;line-height:1.55}
+.dashboard-block-heading p,.dashboard-plan-bottom small,.dashboard-plan-stat small{line-height:1.45}
+@media(max-width:680px){
+  /* Um pequeno ganho de corpo, sem perder a composição espaçosa. */
+  .eyebrow{font-size:10px}
+  .dashboard-block-heading .eyebrow{font-size:10px}
+  .dashboard-block-heading h2{font-size:19px}
+  .dashboard-plan .dashboard-block-heading{min-height:48px;padding-right:55px}
+  .dashboard-plan .dashboard-block-heading:after{width:43px;height:43px;border-radius:14px}
+  .dashboard-plan .dashboard-block-heading:before{right:11px;top:11px}
+  .dashboard-plan-stat span{font-size:10px!important;line-height:1.35}
+  .dashboard-plan-stat strong{font-size:clamp(20px,5.5vw,25px)!important}
+  .dashboard-plan-stat small{font-size:10px!important;line-height:1.4}
+  .dashboard-commitment-row{font-size:11px!important}
+  .dashboard-commitment-row strong{font-size:12px!important}
+  .dashboard-plan-bottom small{font-size:10px!important;line-height:1.45}
+  .dashboard-plan-bottom .button{font-size:11px!important}
+  .fund-card-button{padding:13px!important;min-height:168px!important}
+  .savings-dashboard-panel .fund-card-button{min-height:165px!important}
+  .fund-card-art{width:46px!important;height:46px!important;margin-bottom:10px!important}
+  .fund-card-name{font-size:13px!important}
+  .fund-card-description{font-size:10px!important;line-height:1.4!important}
+  .fund-card-values strong{font-size:15px!important}
+  .fund-card-values small{font-size:10px!important}
+  .fund-card-destination{padding:8px!important}
+  .fund-card-destination small{font-size:8.5px!important}
+  .fund-card-destination strong{font-size:14px!important}
+  .dashboard-advice .dashboard-block-heading h2{font-size:18px!important}
+  .dashboard-advice .advice-summary{padding:17px 16px!important}
+  .dashboard-advice .advice-summary strong{font-size:16px!important}
+  .dashboard-advice .advice-summary p{font-size:12px!important;line-height:1.65!important}
+  .dashboard-advice .advice-item{font-size:11px!important;line-height:1.55!important}
+  .dashboard-recent-panel .movement-main strong{font-size:14px!important}
+  .dashboard-recent-panel .movement-main small{font-size:11px!important}
+}
+@media(max-width:390px){
+  .fund-card-button{padding:11px!important}
+  .fund-card-name{font-size:12px!important}
+  .dashboard-plan-stat span{font-size:10px!important}
+}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -1375,7 +1494,7 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=66"></script>
+  <script src="./app.js?v=67"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
