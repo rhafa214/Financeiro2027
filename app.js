@@ -558,26 +558,57 @@ function saveScannedReceipt(url,scanner="entrada manual"){
 $("#receiptQrForm").addEventListener("submit",e=>{e.preventDefault();try{saveScannedReceipt($("#receiptQrText").value,"texto colado")}catch(err){toast(err.message)}});
 $("#receiptQrImage").addEventListener("change",async e=>{
  const file=e.target.files[0];if(!file)return;
- let bitmap=null,scanner="jsQR (biblioteca alternativa)";
+ let bitmap=null,scanner="jsQR multi-pass",attempts=0,raw="",started=performance.now();
  try{
   bitmap=await createImageBitmap(file);
-  let raw="";
   if("BarcodeDetector" in window){
     scanner="BarcodeDetector nativo";
     const detector=new BarcodeDetector({formats:["qr_code"]}),codes=await detector.detect(bitmap);
     raw=codes[0]?.rawValue||"";
+    attempts=1;
   }else{
     const module=await import("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/+esm");
-    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
-    canvas.width=bitmap.width;canvas.height=bitmap.height;ctx.drawImage(bitmap,0,0);
-    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-    raw=(module.default||module)(pixels.data,pixels.width,pixels.height,{inversionAttempts:"attemptBoth"})?.data||"";
+    const decode=module.default||module;
+    const maxSide=2200,baseScale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    const rotations=[0,Math.PI/2,Math.PI,Math.PI*1.5];
+    const renderAndDecode=(angle,scale,mode="color",crop=false)=>{
+      const sw=Math.max(1,Math.round(bitmap.width*scale)),sh=Math.max(1,Math.round(bitmap.height*scale));
+      const rotated=Math.abs(Math.sin(angle))>0.5;
+      const cw=rotated?sh:sw,ch=rotated?sw:sh;
+      const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+      canvas.width=cw;canvas.height=ch;ctx.save();ctx.translate(cw/2,ch/2);ctx.rotate(angle);
+      const factor=crop?0.78:1;
+      ctx.drawImage(bitmap,-sw*factor/2,-sh*factor/2,sw*factor,sh*factor);ctx.restore();
+      if(mode==="gray"){
+        const frame=ctx.getImageData(0,0,cw,ch),d=frame.data;
+        for(let i=0;i<d.length;i+=4){
+          const y=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]-128)*1.35+128;
+          const v=Math.max(0,Math.min(255,y));d[i]=d[i+1]=d[i+2]=v;
+        }
+        ctx.putImageData(frame,0,0);
+      }
+      const pixels=ctx.getImageData(0,0,cw,ch);
+      attempts++;
+      return decode(pixels.data,cw,ch,{inversionAttempts:"attemptBoth"})?.data||"";
+    };
+    for(const scale of [baseScale,Math.min(1,1600/Math.max(bitmap.width,bitmap.height))]){
+      for(const angle of rotations){raw=renderAndDecode(angle,scale);if(raw)break}
+      if(raw)break;
+    }
+    if(!raw){
+      const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+      for(const angle of rotations){raw=renderAndDecode(angle,scale,"gray");if(raw)break}
+    }
+    if(!raw){
+      const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+      for(const angle of [0,Math.PI/2,Math.PI,Math.PI*1.5]){raw=renderAndDecode(angle,scale,"color",true);if(raw)break}
+    }
   }
-  if(!raw)throw new Error("Não encontrei um QR Code nessa imagem. Tente uma foto mais nítida e aproximada.");
-  recordReceiptDiagnostic({source:"imagem",scanner,result:"qr_detectado",payloadLength:raw.length});
+  if(!raw)throw new Error("Não encontrei o QR Code após "+attempts+" tentativas de leitura. A imagem foi carregada, mas o código não foi decodificado.");
+  recordReceiptDiagnostic({source:"imagem",scanner,result:"qr_detectado",payloadLength:raw.length,attempts,imageWidth:bitmap.width,imageHeight:bitmap.height,durationMs:Math.round(performance.now()-started)});
   $("#receiptQrText").value=raw;saveScannedReceipt(raw,scanner);
  }catch(err){
-  recordReceiptDiagnostic({source:"imagem",scanner,result:"erro",error:String(err?.message||err),fileType:file.type,fileSize:file.size});
+  recordReceiptDiagnostic({source:"imagem",scanner,result:"erro",error:String(err?.message||err),fileType:file.type,fileSize:file.size,imageWidth:bitmap?.width||null,imageHeight:bitmap?.height||null,attempts,durationMs:Math.round(performance.now()-started)});
   $("#receiptStatus").textContent=err.message||"Não foi possível ler a imagem.";
   $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<p>Não foi possível concluir a leitura. O diagnóstico técnico foi salvo neste aparelho.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>';
  }finally{if(bitmap)bitmap.close();e.target.value=""}
