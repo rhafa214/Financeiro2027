@@ -372,11 +372,11 @@ function goalArtwork(kind){
 }
 function fundIconSVG(id){
  const paths={
-  "seed-fund-cecilia-own":'<path d="M8 3h8v4H8z"/><path d="M5 7h14v13H5z"/><path d="M9 12h6M12 9v6"/>',
+  "seed-fund-cecilia-own":'<path d="M5 11h14l-1.2 9H6.2L5 11Z"/><path d="M7 11c0-2 2-2 2-4 0 2 2 2 2 4 0-2 2-2 2-4 0 2 2 2 2 4"/><path d="M12 3v2m-5 1-1-1m11 1 1-1"/><path d="M9 15h.01M15 15h.01"/>',
   "seed-fund-wardrobe":'<path d="M5 4h14v16H5z"/><path d="M12 4v16M9 9v2M15 9v2"/>',
   "seed-fund-car-kit":'<path d="m5 11 2-5h10l2 5"/><path d="M4 11h16v7H4z"/><path d="M7 18v2m10-2v2M7 14h.01M17 14h.01"/>',
-  "seed-fund-nordeste":'<path d="M3 17c3-2 5-2 8 0s5 2 10 0"/><path d="M12 3v10m0-10 5 3h-5"/><path d="M5 13c2-2 4-2 7 0"/>',
-  "seed-fund-aparecida":'<path d="M12 3v18M6 8h12M8 8l4-5 4 5"/><path d="M7 21h10M9 13h6"/>',
+  "seed-fund-nordeste":'<path d="M3 12 21 5l-7 16-3-7-8-2Z"/><path d="m11 14 4-4"/>',
+  "seed-fund-aparecida":'<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M9 20v-6h6v6M12 2v5M9 5h6"/><path d="M4 9h16"/>',
   "seed-fund-christmas":'<path d="m12 3 2.5 5H18l-3 3 1.2 5L12 13l-4.2 3L9 11l-3-3h3.5z"/><path d="M12 16v5m-4 0h8"/>',
   "seed-fund-emergency-2027":'<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M12 8v5m0 3h.01"/>'
  };
@@ -391,9 +391,9 @@ function fundCardHTML(f){
 }
 function renderFundCards(){
  const funds=(state.funds||[]).filter(f=>f.kind==="savings");
- const html=funds.length?funds.map(fundCardHTML).join(""):empty("🏦","Suas caixinhas aparecerão aqui","Crie uma reserva para cada objetivo.");
- $("#dashboardFundCards").innerHTML=funds.slice(0,4).map(fundCardHTML).join("");
-
+ const dashboardIds=["seed-fund-cecilia-own","seed-fund-car-kit","seed-fund-nordeste","seed-fund-aparecida"];
+ const featured=dashboardIds.map(id=>funds.find(f=>f.id===id)).filter(Boolean);
+ $("#dashboardFundCards").innerHTML=featured.length?featured.map(fundCardHTML).join(""):empty("🏦","Suas caixinhas aparecerão aqui","Crie uma reserva para cada objetivo.");
 }
 function openFundDetail(fund){
  const pct=fund.target?Math.min(100,Number(fund.saved||0)/fund.target*100):0;
