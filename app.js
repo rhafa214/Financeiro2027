@@ -528,23 +528,42 @@ $("#shoppingItems").addEventListener("change",e=>{const input=e.target.closest("
 $("#shoppingItems").addEventListener("click",e=>{const b=e.target.closest("[data-shopping-delete]");if(!b)return;state.shoppingList=state.shoppingList.filter(x=>x.id!==b.dataset.shoppingDelete);saveState();toast("Item removido da lista.")});
 $("#marketHistory").addEventListener("click",e=>{const b=e.target.closest("[data-market-delete]");if(!b)return;if(!confirm("Excluir este registro de preço?"))return;state.marketPurchases=state.marketPurchases.filter(x=>x.id!==b.dataset.marketDelete);saveState();toast("Registro excluído.")});
 
-function saveScannedReceipt(url){
-  let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Cole um endereço válido do QR Code da nota.")};
-  if(parsed.protocol!=="https:"||!/(fazenda|sef|nfce|nfe)/i.test(parsed.hostname))throw new Error("Por segurança, use o endereço HTTPS oficial que aparece no QR Code da NFC-e.");
-  const params=parsed.searchParams.get("p")||"",key=(params.match(/\d{44}/)||[])[0]||(url.match(/\d{44}/)||[])[0]||"";
-  const receipt={id:crypto.randomUUID(),name:"NFC-e "+(key||"identificada"),date:today,status:"QR Code identificado — consulta oficial pendente",qrUrl:parsed.href,accessKey:key,store:"",source:"qrcode",createdAt:new Date().toISOString()};
-  state.receipts.unshift(receipt);saveState();
-  $("#receiptStatus").textContent=key?"QR Code lido. Chave de acesso identificada. Abra a consulta oficial para conferir os itens.":"QR Code lido. Abra a consulta oficial para conferir os itens.";
-  $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<strong>Nota identificada</strong><p>'+esc(receipt.name)+' · '+(key?"Chave: "+esc(key):"Chave não localizada no formato esperado")+'</p><a class="button secondary" href="'+esc(parsed.href)+'" target="_blank" rel="noopener">Abrir consulta oficial da SEFAZ ↗</a><p class="muted small">A consulta pública pode exibir o DANFE completo. A importação automática dos itens depende de acesso estruturado à consulta, que varia por UF e pode ter proteção contra robôs.</p>';
-  toast("QR Code identificado.");
+const receiptDiagKey="financeiro2027_receipt_diagnostics";
+function recordReceiptDiagnostic(data){
+ try{
+  const logs=JSON.parse(localStorage.getItem(receiptDiagKey)||"[]");
+  logs.push({at:new Date().toISOString(),browser:navigator.userAgent,barcodeDetector:("BarcodeDetector" in window),...data});
+  localStorage.setItem(receiptDiagKey,JSON.stringify(logs.slice(-20)));
+ }catch(e){console.warn("Não foi possível salvar diagnóstico da nota",e)}
 }
-$("#receiptQrForm").addEventListener("submit",e=>{e.preventDefault();try{saveScannedReceipt($("#receiptQrText").value)}catch(err){toast(err.message)}});
+function showReceiptDiagnosticButton(){
+ $("#receiptLookup").hidden=false;
+ if(!$("#copyReceiptDiagnostic"))$("#receiptLookup").insertAdjacentHTML("beforeend",'<button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>');
+}
+function latestReceiptDiagnostic(){
+ const logs=JSON.parse(localStorage.getItem(receiptDiagKey)||"[]");
+ return JSON.stringify({app:"Financeiro2027",diagnosticos:logs.slice(-5)},null,2);
+}
+function saveScannedReceipt(url,scanner="entrada manual"){
+ let parsed;try{parsed=new URL(url.trim())}catch{recordReceiptDiagnostic({source:scanner,result:"erro",error:"URL inválida",payloadLength:String(url||"").length});throw new Error("Cole um endereço válido do QR Code da nota.")};
+ if(parsed.protocol!=="https:"||!/(fazenda|sef|nfce|nfe)/i.test(parsed.hostname)){recordReceiptDiagnostic({source:scanner,result:"bloqueado",host:parsed.hostname,protocol:parsed.protocol,error:"Endereço não reconhecido como consulta oficial"});throw new Error("Por segurança, use o endereço HTTPS oficial que aparece no QR Code da NFC-e.");}
+ const params=parsed.searchParams.get("p")||"",key=(params.match(/\d{44}/)||[])[0]||(url.match(/\d{44}/)||[])[0]||"";
+ const receipt={id:crypto.randomUUID(),name:"NFC-e "+(key||"identificada"),date:today,status:"QR Code identificado — consulta oficial pendente",qrUrl:parsed.href,accessKey:key,store:"",source:"qrcode",createdAt:new Date().toISOString()};
+ state.receipts.unshift(receipt);saveState();
+ recordReceiptDiagnostic({source:scanner,result:"qr_lido",host:parsed.hostname,path:parsed.pathname,queryParameters:[...parsed.searchParams.keys()],payloadLength:url.length,accessKeyFound:!!key,accessKeyLast4:key.slice(-4),storeIdentified:false,totalIdentified:false});
+ $("#receiptStatus").textContent=key?"QR Code lido. Chave de acesso identificada. Abra a consulta oficial para conferir os itens.":"QR Code lido. Abra a consulta oficial para conferir os itens.";
+ $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<strong>Nota identificada</strong><p>'+esc(receipt.name)+' · '+(key?"Chave: "+esc(key):"Chave não localizada no formato esperado")+'</p><a class="button secondary" href="'+esc(parsed.href)+'" target="_blank" rel="noopener">Abrir consulta oficial da SEFAZ ↗</a><p class="muted small">A consulta pública pode exibir o DANFE completo. A importação automática dos itens depende de acesso estruturado à consulta, que varia por UF e pode ter proteção contra robôs.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>';
+ toast("QR Code identificado.");
+}
+$("#receiptQrForm").addEventListener("submit",e=>{e.preventDefault();try{saveScannedReceipt($("#receiptQrText").value,"texto colado")}catch(err){toast(err.message)}});
 $("#receiptQrImage").addEventListener("change",async e=>{
  const file=e.target.files[0];if(!file)return;
+ let bitmap=null,scanner="jsQR (biblioteca alternativa)";
  try{
-  const bitmap=await createImageBitmap(file);
+  bitmap=await createImageBitmap(file);
   let raw="";
   if("BarcodeDetector" in window){
+    scanner="BarcodeDetector nativo";
     const detector=new BarcodeDetector({formats:["qr_code"]}),codes=await detector.detect(bitmap);
     raw=codes[0]?.rawValue||"";
   }else{
@@ -554,11 +573,20 @@ $("#receiptQrImage").addEventListener("change",async e=>{
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
     raw=(module.default||module)(pixels.data,pixels.width,pixels.height,{inversionAttempts:"attemptBoth"})?.data||"";
   }
-  bitmap.close();
   if(!raw)throw new Error("Não encontrei um QR Code nessa imagem. Tente uma foto mais nítida e aproximada.");
-  $("#receiptQrText").value=raw;saveScannedReceipt(raw);
- }catch(err){$("#receiptStatus").textContent=err.message||"Não foi possível ler a imagem."}
- e.target.value="";
+  recordReceiptDiagnostic({source:"imagem",scanner,result:"qr_detectado",payloadLength:raw.length});
+  $("#receiptQrText").value=raw;saveScannedReceipt(raw,scanner);
+ }catch(err){
+  recordReceiptDiagnostic({source:"imagem",scanner,result:"erro",error:String(err?.message||err),fileType:file.type,fileSize:file.size});
+  $("#receiptStatus").textContent=err.message||"Não foi possível ler a imagem.";
+  $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<p>Não foi possível concluir a leitura. O diagnóstico técnico foi salvo neste aparelho.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>';
+ }finally{if(bitmap)bitmap.close();e.target.value=""}
+});
+$("#receiptLookup").addEventListener("click",async e=>{
+ if(e.target.closest("#copyReceiptDiagnostic")){
+  try{await navigator.clipboard.writeText(latestReceiptDiagnostic());toast("Diagnóstico copiado. Cole aqui na conversa.");}
+  catch{toast("Não foi possível copiar. Tente novamente pelo Safari.");}
+ }
 });
 $("#receiptFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;state.receipts.unshift({id:crypto.randomUUID(),name:file.name,date:today,status:"Arquivo selecionado — leitura ainda não processada",size:file.size,source:"file"});saveState();$("#receiptStatus").textContent="Arquivo selecionado. A leitura de foto/PDF ainda precisa do processamento de imagem; nada foi importado automaticamente.";toast("Arquivo adicionado à fila.");});
 $("#exportData").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-planner-familiar.json";a.click();URL.revokeObjectURL(a.href);toast("Backup exportado.")};
