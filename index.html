@@ -1194,6 +1194,74 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
 .fund-card-button[data-fund-open="seed-fund-nordeste"]{background:linear-gradient(155deg,#fbfdff,#edf5f9)!important}
 .fund-card-button[data-fund-open="seed-fund-aparecida"]{background:linear-gradient(155deg,#fffdf6,#f7f0dc)!important}
 
+
+/* Ícones próprios do menu: mesma linguagem no celular e no computador */
+.nav-item{gap:12px;min-height:46px;padding:10px 12px;border-radius:14px;transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav-item .nav-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:#f0f3ed;color:#607968;transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav-item .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{background:linear-gradient(110deg,#edf3eb,#f7f7f1);box-shadow:inset 3px 0 #648a70}
+.nav-item.active .nav-icon{background:#dfeade;color:#315d48;transform:scale(1.04)}
+.nav-item:hover .nav-icon{background:#e5eee4;color:#315d48}
+.nav-item:active{transform:scale(.985)}
+@media(max-width:680px){
+ .sidebar{background:rgba(252,253,250,.98);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:0 26px 26px 0;box-shadow:16px 0 48px rgba(32,55,40,.16)}
+ .sidebar .brand-mark{border-radius:17px;box-shadow:0 8px 18px rgba(41,76,60,.15)}
+ .sidebar .family-card{border:1px solid #e8eee5;border-radius:18px;background:#f5f7f2;padding:13px}
+ .sidebar .nav-list{gap:6px}
+ .sidebar .nav-item,.sidebar .sidebar-bottom>.nav-item{min-height:54px;padding:8px 10px;border-radius:15px;font-size:14px}
+ .sidebar .nav-item .nav-icon{width:38px;height:38px;flex-basis:38px;border-radius:13px}
+ .sidebar .nav-item .nav-icon svg{width:22px;height:22px}
+ .sidebar .nav-item span:not(.nav-icon){font-size:14px;font-weight:700}
+ .sidebar .sync-status{margin-top:16px;padding:16px 9px 12px}
+}
+@media(prefers-reduced-motion:reduce){.nav-item,.nav-item .nav-icon{transition:none!important}}
+/* Contas: grupos claros, cartões táteis e confirmação suave */
+.bill-list{gap:17px}
+.bill-group{padding:15px;border:1px solid #e8ede6;border-radius:19px;background:linear-gradient(145deg,#fff,#fbfcf9);box-shadow:0 7px 22px rgba(35,70,48,.035)}
+.bill-group-heading{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:2px 1px 13px;border-bottom:1px solid #edf1eb}
+.bill-group-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#e9f1e8;color:#315d48;font-size:24px;font-weight:700}
+.bill-group-variable .bill-group-icon{background:#f1edf6;color:#806b98}
+.bill-group-installment .bill-group-icon{background:#fbf0e2;color:#a2743d}
+.bill-group-heading h4{font:800 14px/1.2 Manrope,sans-serif;color:#294c3c;margin:0}
+.bill-group-heading p{font:400 10px/1.35 Manrope,sans-serif;color:#879389;margin:4px 0 0}
+.bill-group-total{text-align:right;white-space:nowrap}
+.bill-group-total strong,.bill-group-total small{display:block}
+.bill-group-total strong{font:800 13px Manrope;color:#294c3c}
+.bill-group-total small{font-size:9px;color:#8b978d;margin-top:3px}
+.bill-group-items{display:grid;gap:9px;padding-top:12px}
+.bill-row{position:relative;grid-template-columns:36px minmax(0,1fr) auto!important;grid-template-areas:"icon main amount" "icon actions actions"!important;gap:8px 11px!important;padding:13px!important;border:1px solid #e9eee8!important;border-left:1px solid #e9eee8!important;border-radius:14px;background:#fff;transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.bill-row.kind-variable,.bill-row.kind-installment{border-left:1px solid #e9eee8!important}
+.bill-row .bill-card-icon{grid-area:icon;width:36px;height:36px;display:grid;place-items:center;align-self:start;border-radius:11px;background:#eef3ed;color:#587760;font-size:21px}
+.bill-row.kind-variable .bill-card-icon{background:#f3eff7;color:#816c98}
+.bill-row.kind-installment .bill-card-icon{background:#fbf1e5;color:#a47743}
+.bill-row .movement-main{grid-area:main}
+.bill-row .movement-amount{grid-area:amount}
+.bill-row .bill-actions{grid-area:actions;padding-top:8px}
+.bill-row.is-paid{background:#f5faf5;border-color:#dcebdd!important;box-shadow:inset 0 0 0 1px rgba(91,145,101,.05)}
+.bill-row.is-paid .bill-card-icon{background:#e2f0e4;color:#38804d}
+.bill-row.is-paid .bill-actions button[data-paid]{background:#e6f3e8;color:#287441;border-color:#d4e8d7}
+.bill-row.bill-paid-pop{animation:billPaidPop .65s ease both}
+@keyframes billPaidPop{0%{transform:scale(.985);background:#e4f3e5;box-shadow:0 0 0 0 rgba(72,145,82,.2)}45%{transform:scale(1.008);box-shadow:0 0 0 5px rgba(72,145,82,.09)}100%{transform:scale(1);background:#f5faf5;box-shadow:0 0 0 0 rgba(72,145,82,0)}}
+@media(max-width:680px){
+ .bill-list{gap:12px}
+ .bill-group{padding:12px;border-radius:17px}
+ .bill-group-heading{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding-bottom:11px}
+ .bill-group-icon{width:36px;height:36px;border-radius:12px}
+ .bill-group-heading h4{font-size:13px}
+ .bill-group-heading p{font-size:9px;max-width:190px}
+ .bill-group-total strong{font-size:11px}
+ .bill-row{grid-template-columns:32px minmax(0,1fr) auto!important;grid-template-areas:"icon main amount" "icon actions actions"!important;padding:11px!important;gap:8px!important}
+ .bill-row .bill-card-icon{width:32px;height:32px;font-size:18px}
+ .bill-row .movement-main>strong{font-size:14px}
+ .bill-row .movement-amount{font-size:14px;max-width:105px}
+ .bill-row .bill-actions{justify-content:stretch}
+}
+@media(max-width:370px){
+ .bill-row{grid-template-columns:30px minmax(0,1fr)!important;grid-template-areas:"icon main" "icon amount" "actions actions"!important}
+ .bill-row .movement-amount{text-align:left;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){.bill-row,.bill-row.bill-paid-pop{animation:none!important;transition:none!important}}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -1227,16 +1295,16 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
         <span class="online-dot" id="syncDot"></span>
       </div>
       <nav class="nav-list" aria-label="Navegação principal">
-        <button class="nav-item active" data-view="inicio">◫ <span>Início</span></button>
-        <button class="nav-item" data-view="movimentacoes">↕ <span>Movimentações</span></button>
-        <button class="nav-item" data-view="contas">▤ <span>Contas e compromissos</span></button>
-        <button class="nav-item" data-view="mercado">🛒 <span>Mercado</span></button>
-        <button class="nav-item" data-view="metas">◎ <span>Metas e projetos</span></button>
-        <button class="nav-item" data-view="agenda">▦ <span>Agenda</span></button>
+        <button class="nav-item active" data-view="inicio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Início</span></button>
+        <button class="nav-item" data-view="movimentacoes"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16m0 0-4-4m4 4 4-4M17 20V4m0 0-4 4m4-4 4 4"/></svg></span><span>Movimentações</span></button>
+        <button class="nav-item" data-view="contas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 2v16H4V5zM8 8h8M8 12h8M8 16h5"/></svg></span><span>Contas e compromissos</span></button>
+        <button class="nav-item" data-view="mercado"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg></span><span>Mercado</span></button>
+        <button class="nav-item" data-view="metas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/><path d="m13 11 7-7"/></svg></span><span>Metas e projetos</span></button>
+        <button class="nav-item" data-view="agenda"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 4h2"/></svg></span><span>Agenda</span></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sync-status"><span id="syncText">Salvo neste dispositivo</span><small id="syncDetail">Modo offline disponível</small></div>
-        <button class="nav-item" data-view="configuracoes">⚙ <span>Configurações</span></button>
+        <button class="nav-item" data-view="configuracoes"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="m19 13 1.5 1-1.5 2.5-1.7-.6a7 7 0 0 1-1.4.8l-.3 1.8h-3l-.5-1.7a7 7 0 0 1-1.5 0l-.8 1.4-2.5-1.5.6-1.7a7 7 0 0 1-.8-1.4l-1.8-.3v-3l1.7-.5a7 7 0 0 1 0-1.5L5.6 7l1.5-2.5 1.7.6a7 7 0 0 1 1.4-.8l.3-1.8h3l.5 1.7a7 7 0 0 1 1.5 0l.8-1.4 2.5 1.5-.6 1.7a7 7 0 0 1 .8 1.4l1.8.3v3l-1.7.5a7 7 0 0 1 0 1.5Z"/></svg></span><span>Configurações</span></button>
       </div>
     </aside>
 
@@ -1508,7 +1576,7 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=68"></script>
+  <script src="./app.js?v=69"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
