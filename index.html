@@ -1074,7 +1074,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
               <label class="button primary file-button">📷 Fotografar QR Code<input type="file" id="receiptQrImage" accept="image/*" capture="environment"></label>
               <form id="receiptQrForm" class="shopping-form"><label>Ou cole o endereço lido pelo aplicativo de câmera<input id="receiptQrText" type="url" placeholder="https://...sefaz.../qrcode?..."></label><button class="button secondary" type="submit">Identificar QR Code</button></form>
               <div id="receiptStatus" class="muted small"></div><div id="receiptLookup" class="notice" hidden></div>
-              <div id="receiptDiagnosticPanel" class="notice" hidden><div><strong>Diagnóstico da leitura</strong><p class="muted small">Relatório salvo somente neste aparelho; nada é enviado automaticamente.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button></div></div>
+              <div id="receiptDiagnosticPanel" class="notice" hidden><div><strong>Nota fiscal identificada</strong><p class="muted small">Acesse a consulta pública da SEFAZ para conferir os produtos e o valor.</p><a id="openReceiptOfficial" class="button secondary" href="#" target="_blank" rel="noopener" hidden>Abrir consulta oficial da SEFAZ ↗</a><p class="muted small">Diagnóstico salvo somente neste aparelho.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button></div></div>
               <div class="market-receipt-alternative"><strong>Foto ou PDF da nota (alternativa)</strong><p>O arquivo fica apenas na fila local por enquanto. A extração automática por imagem ainda depende da etapa de processamento.</p><label class="button secondary file-button">Escolher foto ou PDF<input type="file" id="receiptFile" accept="image/*,.pdf"></label></div>
               <div class="receipt-list" id="receiptList"><div class="empty-state"><span>🧾</span><strong>Nenhuma nota adicionada</strong><p>Os arquivos guardados aparecerão aqui.</p></div></div>
             </div>
@@ -1227,7 +1227,7 @@ input:focus,select:focus,.filter-row input:focus{border-color:#9bbba0;box-shadow
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=62"></script>
+  <script src="./app.js?v=63"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
