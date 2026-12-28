@@ -538,7 +538,8 @@ function recordReceiptDiagnostic(data){
 }
 function showReceiptDiagnosticButton(){
  $("#receiptLookup").hidden=false;
- if(!$("#copyReceiptDiagnostic"))$("#receiptLookup").insertAdjacentHTML("beforeend",'<button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>');
+ const panel=$("#receiptDiagnosticPanel");
+ if(panel)panel.hidden=false;
 }
 function latestReceiptDiagnostic(){
  const logs=JSON.parse(localStorage.getItem(receiptDiagKey)||"[]");
@@ -553,6 +554,7 @@ function saveScannedReceipt(url,scanner="entrada manual"){
  recordReceiptDiagnostic({source:scanner,result:"qr_lido",host:parsed.hostname,path:parsed.pathname,queryParameters:[...parsed.searchParams.keys()],payloadLength:url.length,accessKeyFound:!!key,accessKeyLast4:key.slice(-4),storeIdentified:false,totalIdentified:false});
  $("#receiptStatus").textContent=key?"QR Code lido. Chave de acesso identificada. Abra a consulta oficial para conferir os itens.":"QR Code lido. Abra a consulta oficial para conferir os itens.";
  $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<strong>Nota identificada</strong><p>'+esc(receipt.name)+' · '+(key?"Chave: "+esc(key):"Chave não localizada no formato esperado")+'</p><a class="button secondary" href="'+esc(parsed.href)+'" target="_blank" rel="noopener">Abrir consulta oficial da SEFAZ ↗</a><p class="muted small">A consulta pública pode exibir o DANFE completo. A importação automática dos itens depende de acesso estruturado à consulta, que varia por UF e pode ter proteção contra robôs.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>';
+ showReceiptDiagnosticButton();
  toast("QR Code identificado.");
 }
 $("#receiptQrForm").addEventListener("submit",e=>{e.preventDefault();try{saveScannedReceipt($("#receiptQrText").value,"texto colado")}catch(err){toast(err.message)}});
@@ -610,10 +612,10 @@ $("#receiptQrImage").addEventListener("change",async e=>{
  }catch(err){
   recordReceiptDiagnostic({source:"imagem",scanner,result:"erro",error:String(err?.message||err),fileType:file.type,fileSize:file.size,imageWidth:bitmap?.width||null,imageHeight:bitmap?.height||null,attempts,durationMs:Math.round(performance.now()-started)});
   $("#receiptStatus").textContent=err.message||"Não foi possível ler a imagem.";
-  $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<p>Não foi possível concluir a leitura. O diagnóstico técnico foi salvo neste aparelho.</p><button type="button" class="button secondary" id="copyReceiptDiagnostic">Copiar diagnóstico técnico</button><p class="muted small">O relatório fica neste aparelho. Nada é enviado automaticamente.</p>';
+  $("#receiptLookup").hidden=false;$("#receiptLookup").innerHTML='<p>Não foi possível concluir a leitura. O diagnóstico técnico foi salvo neste aparelho.</p>';showReceiptDiagnosticButton();
  }finally{if(bitmap)bitmap.close();e.target.value=""}
 });
-$("#receiptLookup").addEventListener("click",async e=>{
+$("#receiptDiagnosticPanel").addEventListener("click",async e=>{
  if(e.target.closest("#copyReceiptDiagnostic")){
   try{await navigator.clipboard.writeText(latestReceiptDiagnostic());toast("Diagnóstico copiado. Cole aqui na conversa.");}
   catch{toast("Não foi possível copiar. Tente novamente pelo Safari.");}
