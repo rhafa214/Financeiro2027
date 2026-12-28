@@ -1262,6 +1262,35 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
 }
 @media(prefers-reduced-motion:reduce){.bill-row,.bill-row.bill-paid-pop{animation:none!important;transition:none!important}}
 
+
+/* Correção de proporção do menu: o ícone não pode ocupar a largura do texto */
+.nav-list>.nav-item{display:flex!important;flex-direction:row!important;align-items:center!important;width:100%;min-width:0;box-sizing:border-box}
+.nav-list>.nav-item>.nav-icon{display:grid!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;box-sizing:border-box}
+.nav-list>.nav-item>span:not(.nav-icon){display:block;flex:1 1 auto!important;min-width:0!important;width:auto!important;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:680px){
+ .sidebar .nav-list>.nav-item{display:flex!important;flex-direction:row!important;gap:11px!important;padding:8px 10px!important;min-height:54px!important}
+ .sidebar .nav-list>.nav-item>.nav-icon{flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important}
+ .sidebar .nav-list>.nav-item>span:not(.nav-icon){flex:1 1 auto!important;min-width:0!important;font-size:14px!important}
+}
+/* Metas: ilustração autoral e abas com a mesma linguagem visual */
+.goals-hero-art{width:104px;height:90px;display:grid;place-items:center;padding:0;transform:none}
+.goals-hero-art svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 8px rgba(41,76,60,.12))}
+.goals-tabs{width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#edf0e8;border:1px solid #e4e9df;border-radius:15px}
+.goals-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 13px;border-radius:11px;font-size:12px;transition:background .2s ease,box-shadow .2s ease,color .2s ease}
+.goals-tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:0 0 17px}
+.goals-tab.active{background:#fff;box-shadow:0 3px 12px rgba(41,76,60,.09)}
+@media(max-width:680px){
+ .goals-hero{min-height:132px;padding:20px 19px;border-radius:20px}
+ .goals-hero-art{width:76px;height:72px}
+ .goals-hero h2{font-size:22px}
+ .goals-hero p{font-size:11px;max-width:220px;line-height:1.45}
+ .goals-tabs{max-width:none;margin:14px 0 18px}
+ .goals-tab{min-height:44px;font-size:12px}
+ .goal-showcase .goal-card,.goal-card-button,.goal-card-content{min-height:205px}
+ .goal-card-content{padding:48px 17px 15px}
+}
+@media(prefers-reduced-motion:reduce){.goals-tab{transition:none!important}}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -1476,8 +1505,8 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       </section>
 
       <section class="view" id="view-metas">
-        <div class="goals-hero"><div><span class="eyebrow">SONHOS QUE VIRAM PLANOS</span><h2>Nossos planos 🌿</h2><p>Cada conquista começa com um pequeno passo.</p></div><div class="goals-hero-art" aria-hidden="true">🌱</div></div>
-        <div class="goals-tabs" role="tablist" aria-label="Planos e aquisições"><button type="button" class="goals-tab active" data-goal-tab="metas">🌿 Metas</button><button type="button" class="goals-tab" data-goal-tab="aquisicoes">🛍️ Aquisições</button></div>
+        <div class="goals-hero"><div><span class="eyebrow">SONHOS QUE VIRAM PLANOS</span><h2>Nossos planos</h2><p>Cada conquista começa com um pequeno passo.</p></div><div class="goals-hero-art" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M59 91C59 64 58 43 61 20" fill="none" stroke="#547d58" stroke-width="5" stroke-linecap="round"/><path d="M60 54C35 54 19 41 16 18c25-2 43 8 44 36Z" fill="#9fbd8c"/><path d="M61 37C65 15 82 5 106 8c-1 23-15 37-45 36Z" fill="#6f9c68"/><path d="M60 91h-19m19 0h20" stroke="#b58c62" stroke-width="4" stroke-linecap="round"/></svg></div></div>
+        <div class="goals-tabs" role="tablist" aria-label="Planos e aquisições"><button type="button" class="goals-tab active" data-goal-tab="metas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 17V9m0 3c-3 0-4.5-1.5-4.5-4.5C10.5 7.5 12 9 12 12Zm0-1c0-3 1.5-4.5 4.5-4.5C16.5 9.5 15 11 12 11Z"/></svg>Metas</button><button type="button" class="goals-tab" data-goal-tab="aquisicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13L4 8Z"/><path d="M9 8 12 3l3 5m-3 3v5m-2.5-2.5h5"/></svg>Aquisições</button></div>
         <div id="goalTabMetas"><div class="section-heading goals-section-heading"><div><span class="eyebrow">PLANOS, SONHOS E CONQUISTAS</span><h2>Metas da nossa família</h2><p>Cards ilustrados com estimativas, etapas, status e valores realmente pagos.</p></div><button class="button primary" id="addGoal">＋ Nova meta</button></div><div id="goalList" class="goal-grid goal-showcase"><div class="panel empty-state"><span>🌱</span><strong>Vamos plantar nossos primeiros planos?</strong><p>Crie uma meta para começar.</p></div></div><div id="fundList" hidden></div></div>
         <div id="goalTabAcquisitions" hidden><div class="acquisitions-hero"><div><span class="eyebrow">COISAS QUE QUEREMOS CONQUISTAR</span><h2>Lista de aquisições</h2><p>Móveis, melhorias para casa e produtos que queremos comprar, com planejamento e sem pressa.</p></div><span aria-hidden="true">✦</span></div><div class="acquisition-summary"><article><small>Na lista</small><strong id="acquisitionCount">0</strong></article><article><small>Valor estimado</small><strong id="acquisitionTotal">R$ 0,00</strong></article><article><small>Já reservado</small><strong id="acquisitionReserved">R$ 0,00</strong></article></div><div class="section-heading acquisition-heading"><div><span class="eyebrow">PLANOS DE COMPRA</span><h2>O que queremos comprar</h2><p>Abra cada item para atualizar o valor reservado e acompanhar a conquista.</p></div><button class="button primary" id="addAcquisition">＋ Nova aquisição</button></div><div id="acquisitionList" class="acquisition-grid"></div></div>
       </section>
@@ -1576,7 +1605,7 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=69"></script>
+  <script src="./app.js?v=70"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
