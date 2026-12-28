@@ -4,7 +4,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const localISO = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = localISO();
 
-function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],receipts:[],marketPurchases:[],shoppingList:[],events:[],funds:[]}}
+function blankState(){return {familyName:"Nossa família",memberName:"Você",defaultMonth:"2027-01",movements:[],bills:[],billTemplates:[],monthlyPlans:{},goals:[],acquisitions:[],receipts:[],marketPurchases:[],shoppingList:[],events:[],funds:[]}}
 function seededState(){
   const monthlyPlans={};
   for(let month=1;month<=12;month++){
@@ -73,11 +73,22 @@ function applyPlannerDefaults(target){
   if(!target)return false;
   let changed=false;
   // Normaliza coleções antes das migrações para evitar falhas em documentos antigos/incompletos do Firestore.
-  for(const key of ["billTemplates","goals","funds","events"]){
+  for(const key of ["billTemplates","goals","acquisitions","funds","events"]){
     if(!Array.isArray(target[key]))target[key]=[];
   }
   if(!target.monthlyPlans || typeof target.monthlyPlans!=="object")target.monthlyPlans={};
   const defaults=seededState();
+  // Financiamento do Corsa: janeiro/2027 passa a ser a parcela 15 de 36.
+  const carFinance=target.billTemplates.find(x=>x.id==="seed-car-finance");
+  if(carFinance){
+    if(carFinance.kind!=="installment"||carFinance.installmentCurrent!==15||carFinance.installmentTotal!==36){carFinance.kind="installment";carFinance.installmentCurrent=15;carFinance.installmentTotal=36;changed=true;}
+    for(const bill of target.bills||[]){
+      if(bill.templateId==="seed-car-finance"||bill.id?.startsWith("seed-car-finance-")){
+        const month=bill.month||bill.due?.slice(0,7),number=month?15+monthDiff("2027-01",month):15;
+        if(bill.kind!=="installment"||bill.installmentNumber!==number||bill.installmentTotal!==36){bill.kind="installment";bill.installmentNumber=number;bill.installmentTotal=36;changed=true;}
+      }
+    }
+  }
   // Janeiro/2027 inclui a parcela de dezembro em atraso + a parcela regular: R$ 240.
   // A partir de fevereiro, o compromisso recorrente volta a R$ 120.
   const laser=target.billTemplates?.find(x=>x.id==="seed-laser");
@@ -143,9 +154,9 @@ function loadState(){
     const raw=localStorage.getItem(DB_KEY);
     if(!raw)return seededState();
     const saved=JSON.parse(raw)||{};
-    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.funds||[]).length||(saved.receipts||[]).length||(saved.marketPurchases||[]).length||(saved.shoppingList||[]).length||(saved.events||[]).length;
+    const hasContent=(saved.movements||[]).length||(saved.bills||[]).length||(saved.billTemplates||[]).length||Object.keys(saved.monthlyPlans||{}).length||(saved.goals||[]).length||(saved.acquisitions||[]).length||(saved.funds||[]).length||(saved.receipts||[]).length||(saved.marketPurchases||[]).length||(saved.shoppingList||[]).length||(saved.events||[]).length;
     if(!hasContent)return {...seededState(),familyName:saved.familyName||"Nossa família",memberName:saved.memberName||"Você"};
-    return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{},events:saved.events||[],marketPurchases:saved.marketPurchases||[],shoppingList:saved.shoppingList||[]};
+    return {...blankState(),...saved,billTemplates:saved.billTemplates||[],monthlyPlans:saved.monthlyPlans||{},events:saved.events||[],acquisitions:saved.acquisitions||[],marketPurchases:saved.marketPurchases||[],shoppingList:saved.shoppingList||[]};
   }catch{return seededState()}
 }
 let state = loadState();
@@ -153,7 +164,7 @@ applyPlannerDefaults(state);
 let selectedMonth = state.defaultMonth || today.slice(0,7);
 window.getPlannerState=()=>state;
 window.applyPlannerCloudState=(remote)=>{
-  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[],funds:remote?.funds||[],marketPurchases:remote?.marketPurchases||[],shoppingList:remote?.shoppingList||[]};applyPlannerDefaults(state);
+  state={...blankState(),...(remote||{}),billTemplates:remote?.billTemplates||[],monthlyPlans:remote?.monthlyPlans||{},events:remote?.events||[],acquisitions:remote?.acquisitions||[],funds:remote?.funds||[],marketPurchases:remote?.marketPurchases||[],shoppingList:remote?.shoppingList||[]};applyPlannerDefaults(state);
   selectedMonth=state.defaultMonth||selectedMonth;
   localStorage.setItem(DB_KEY,JSON.stringify(state));
   render();
@@ -257,6 +268,13 @@ $("#goalDetailBody").addEventListener("change",e=>{
  saveState();
 });
 $("#goalForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget;const d=Object.fromEntries(new FormData(f));state.goals.push({id:crypto.randomUUID(),...d,target:Number(d.target),saved:Number(d.saved)});saveState();f.closest("dialog").close();toast("Meta criada.")});
+$("#addAcquisition").addEventListener("click",()=>{const f=$("#acquisitionForm");f.reset();f.elements.reserved.value=0;f.elements.priority.value="Média";f.elements.status.value="Desejo";$("#acquisitionDialog").showModal()});
+$("#acquisitionForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));state.acquisitions.push({id:crypto.randomUUID(),name:String(d.name||"").trim(),category:d.category||"Outros",estimated:Number(d.estimated||0),foundPrice:Number(d.foundPrice||0),reserved:Number(d.reserved||0),priority:d.priority||"Média",status:d.status||"Desejo",image:String(d.image||"").trim(),productUrl:String(d.productUrl||"").trim(),notes:String(d.notes||"").trim(),createdAt:new Date().toISOString()});saveState();f.closest("dialog").close();toast("Aquisição adicionada à lista!")});
+$("#acquisitionList").addEventListener("click",e=>{const b=e.target.closest("[data-acquisition-detail]");if(!b)return;const x=state.acquisitions.find(v=>v.id===b.dataset.acquisitionDetail);if(x)openAcquisitionDetail(x)});
+$("#acquisitionDetailBody").addEventListener("submit",e=>{if(e.target.id!=="acquisitionUpdateForm")return;e.preventDefault();const x=state.acquisitions.find(v=>v.id===e.target.dataset.acquisitionId);if(!x)return;const d=Object.fromEntries(new FormData(e.target));x.reserved=Number(d.reserved||0);x.status=d.status;saveState();$("#acquisitionDetailDialog").close();toast("Aquisição atualizada.")});
+$("#acquisitionDetailBody").addEventListener("click",e=>{const b=e.target.closest("[data-acquisition-delete]");if(!b)return;if(!confirm("Excluir esta aquisição?"))return;state.acquisitions=state.acquisitions.filter(x=>x.id!==b.dataset.acquisitionDelete);saveState();$("#acquisitionDetailDialog").close();toast("Aquisição excluída.")});
+$$("[data-goal-tab]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.goalTab;$$("[data-goal-tab]").forEach(x=>x.classList.toggle("active",x===b));$("#goalTabMetas").hidden=t!=="metas";$("#goalTabAcquisitions").hidden=t!=="aquisicoes";$("#addGoal").hidden=t!=="metas";$("#addAcquisition").hidden=t!=="aquisicoes"}));
+
 function monthLabel(month){const [y,m]=month.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}
 function monthDiff(a,b){const [ay,am]=a.split("-").map(Number),[by,bm]=b.split("-").map(Number);return (by-ay)*12+bm-am}
 function ensureMonthBills(month){
@@ -443,9 +461,21 @@ function render(){
   $("#fundList").innerHTML="";renderFundCards();
    const visibleGoals=state.goals;
   $("#goalList").innerHTML=visibleGoals.length?visibleGoals.map(g=>{let p=g.target?Math.min(100,g.saved/g.target*100):0;const theme=g.theme||"other",subtitle=g.target?`${money(g.target)} para realizar`:"Valor a definir";const art={"seed-goal-car":["car",goalArtwork("car")],"seed-goal-nordeste":["nordeste",goalArtwork("nordeste")],"seed-goal-aparecida":["aparecida","https://images.a12.com/source/files/c/368274/Santuario-Nacional-457383_1280-854-0-0.jpg"],"seed-goal-cecilia":["birthday",goalArtwork("birthday")],"seed-goal-christmas":["christmas",goalArtwork("christmas")],"seed-goal-reserve":["reserve",goalArtwork("reserve")],"seed-goal-work":["work",goalArtwork("work")]}[g.id]||[theme,goalArtwork("work")];const status=Number(g.saved||0)>0?"Em andamento":"Planejada";return `<article class="goal-card goal-art-${art[0]}" data-theme="${esc(theme)}"><button type="button" class="goal-card-button" data-goal-detail="${esc(g.id)}"><img class="goal-card-image" src="${art[1]}" alt="${g.id==="seed-goal-aparecida"?"Fotografia do Santuário Nacional de Aparecida":"Ilustração da meta "+esc(g.name)}" loading="lazy" decoding="async"><span class="goal-card-shade"></span><span class="goal-status">${status}</span><span class="goal-open-hint">Ver detalhes ↗</span><div class="goal-card-content"><h3 class="goal-card-title">${esc(g.name)}</h3><div class="goal-card-subtitle">${esc(subtitle)}</div><div class="goal-card-footer"><strong>${money(g.saved)} guardados</strong><small>${p.toFixed(0)}% concluído</small></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div></div></button></article>`}).join(""):empty("🌱","Nenhum projeto por enquanto","Crie uma meta para começar a organizar seus planos.");
+  renderAcquisitions();
   $("#receiptList").innerHTML=state.receipts.length?state.receipts.map(r=>`<div class="receipt-row"><div class="movement-icon">🧾</div><div class="movement-main"><strong>${esc(r.name)}</strong><small>${dateBR(r.date)} · ${esc(r.status)}</small></div></div>`).join(""):empty("🛍️","Nenhuma nota adicionada","Suas compras aparecerão aqui.");
    renderAgenda();
    renderMarket();
+}
+function renderAcquisitions(){
+ const items=Array.isArray(state.acquisitions)?state.acquisitions:[],active=items.filter(x=>!["Comprada","Desistimos"].includes(x.status));
+ $("#acquisitionCount").textContent=String(active.length);$("#acquisitionTotal").textContent=money(active.reduce((s,x)=>s+Number(x.estimated||0),0));$("#acquisitionReserved").textContent=money(active.reduce((s,x)=>s+Number(x.reserved||0),0));
+ $("#acquisitionList").innerHTML=items.length?items.slice().sort((a,b)=>({"Alta":0,"Média":1,"Baixa":2}[a.priority]??3)-({"Alta":0,"Média":1,"Baixa":2}[b.priority]??3)).map(x=>{const est=Number(x.estimated||0),res=Number(x.reserved||0),pct=est?Math.min(100,res/est*100):0,img=x.image?'<img src="'+esc(x.image)+'" alt="Referência de '+esc(x.name)+'">':'<span class="acquisition-art-fallback">✦</span>';return '<article class="acquisition-card '+(x.status==="Comprada"?'is-bought':'')+'"><button type="button" class="acquisition-card-open" data-acquisition-detail="'+esc(x.id)+'"><div class="acquisition-image">'+img+'</div><div class="acquisition-card-body"><div class="acquisition-card-top"><span class="acquisition-category">'+esc(x.category||"Outros")+'</span><span class="acquisition-priority">'+esc(x.priority||"Média")+'</span></div><h3>'+esc(x.name)+'</h3><p class="acquisition-status">'+esc(x.status||"Desejo")+'</p><strong class="acquisition-price">'+(est?money(est):"Valor a definir")+'</strong><div class="acquisition-progress"><span style="width:'+pct+'%"></span></div><small>'+money(res)+' reservados · '+pct.toFixed(0)+'%</small></div></button></article>'}).join(""):empty("🛍️","Ainda não há aquisições","Adicione os móveis, objetos e produtos que a família pretende comprar.");
+}
+function openAcquisitionDetail(x){
+ const est=Number(x.estimated||0),res=Number(x.reserved||0),pct=est?Math.min(100,res/est*100):0;
+ $("#acquisitionDetailTitle").textContent=x.name;
+ $("#acquisitionDetailBody").innerHTML='<div class="acquisition-detail-image">'+(x.image?'<img src="'+esc(x.image)+'" alt="Referência de '+esc(x.name)+'">':'<span>✦</span>')+'</div><div class="acquisition-detail-stats"><div><small>Valor estimado</small><strong>'+money(est)+'</strong></div><div><small>Já reservado</small><strong>'+money(res)+'</strong></div></div><div class="acquisition-progress large"><span style="width:'+pct+'%"></span></div><p class="acquisition-detail-progress">'+pct.toFixed(0)+'% do valor planejado · faltam '+money(Math.max(0,est-res))+'</p><div class="acquisition-detail-meta"><span>'+esc(x.category||"Outros")+'</span><span>Prioridade '+esc(x.priority||"Média")+'</span></div>'+(x.foundPrice?'<p class="acquisition-notes">Preço encontrado: <strong>'+money(x.foundPrice)+'</strong></p>':"")+(x.notes?'<p class="acquisition-notes">'+esc(x.notes)+'</p>':"")+(x.productUrl?'<p><a href="'+esc(x.productUrl)+'" target="_blank" rel="noopener">Abrir produto ou referência ↗</a></p>':"")+'<form id="acquisitionUpdateForm" data-acquisition-id="'+esc(x.id)+'"><label>Valor já reservado (R$)<input name="reserved" type="number" min="0" step="0.01" value="'+res+'"></label><label>Status<select name="status">'+["Desejo","Pesquisando preços","Planejando","Juntando dinheiro","Comprada","Desistimos"].map(v=>'<option '+(x.status===v?'selected':'')+'>'+v+'</option>').join("")+'</select></label><div class="dialog-actions"><button class="button secondary" type="button" data-acquisition-delete="'+esc(x.id)+'">Excluir</button><button class="button primary" type="submit">Salvar atualização</button></div></form>';
+ $("#acquisitionDetailDialog").showModal();
 }
 function movementHTML(m,actions=false){return `<div class="movement-row"><div class="movement-icon">${m.type==="receita"?"↗":"↙"}</div><div class="movement-main"><strong>${esc(m.description)}</strong><small>${esc(m.category)} · ${dateBR(m.date)} · ${esc(m.member)}</small></div><strong class="movement-amount ${m.type==="receita"?"positive":"negative"}">${m.type==="receita"?"+":"−"} ${money(m.amount)}</strong>${actions?`<button class="text-button" data-delete="${m.id}" title="Excluir">Excluir</button>`:""}</div>`}
 function empty(icon,title,desc){return `<div class="empty-state"><span>${icon}</span><strong>${title}</strong><p>${desc}</p></div>`}
