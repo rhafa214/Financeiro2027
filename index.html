@@ -1291,6 +1291,31 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
 }
 @media(prefers-reduced-motion:reduce){.goals-tab{transition:none!important}}
 
+
+/* Metas em duas colunas também no celular */
+@media(max-width:680px){
+ .goal-showcase{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .goal-showcase .goal-card,.goal-card-button,.goal-card-content{min-height:218px!important}
+ .goal-showcase .goal-card{border-radius:17px}
+ .goal-card-button{border-radius:17px}
+ .goal-card-content{padding:43px 12px 12px!important}
+ .goal-card-title{font-size:13px!important;line-height:1.22;max-width:100%!important;margin-bottom:5px}
+ .goal-card-subtitle{font-size:9px;line-height:1.3}
+ .goal-card-footer{padding-top:9px}
+ .goal-card-footer strong{font-size:12px!important;line-height:1.2}
+ .goal-card-footer small{font-size:9px!important}
+ .goal-card-button .progress-track{height:5px;margin-top:7px}
+ .goal-status{top:9px!important;left:9px!important;padding:5px 7px;font-size:8px;letter-spacing:0}
+ .goal-open-hint{display:none}
+}
+@media(max-width:370px){
+ .goal-showcase{gap:8px!important}
+ .goal-showcase .goal-card,.goal-card-button,.goal-card-content{min-height:205px!important}
+ .goal-card-content{padding:42px 10px 10px!important}
+ .goal-card-title{font-size:12px!important}
+ .goal-card-footer strong{font-size:11px!important}
+}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -1605,7 +1630,7 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=70"></script>
+  <script src="./app.js?v=71"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
