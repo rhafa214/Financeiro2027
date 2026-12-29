@@ -27,7 +27,7 @@ function seededState(){
       {id:"seed-lawyer",name:"Advogado — parcela",amount:270,dueDay:null,startMonth:"2027-01",member:"Família",kind:"installment",recurrence:"monthly",installmentCurrent:1,installmentTotal:6},
       {id:"seed-internet",name:"Internet (R$ 99 até dia 15; R$ 130 após)",amount:99,dueDay:15,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-energy",name:"Energia — estimativa baseada em dez/26",amount:227.16,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
-      {id:"seed-water",name:"Água — valor variável",amount:0,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
+      {id:"seed-water",name:"Água — conta do mês anterior",amount:0,dueDay:null,startMonth:"2027-02",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-dog-food",name:"Ração dos cães — previsão R$ 150 a R$ 200",amount:175,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-laser",name:"Depilação a laser da Na",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"fixed",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
       {id:"seed-haircut",name:"Cortes de cabelo — 2 no mês",amount:120,dueDay:null,startMonth:"2027-01",member:"Família",kind:"variable",recurrence:"monthly",installmentCurrent:1,installmentTotal:0},
@@ -78,6 +78,15 @@ function applyPlannerDefaults(target){
   }
   if(!target.monthlyPlans || typeof target.monthlyPlans!=="object")target.monthlyPlans={};
   const defaults=seededState();
+  // A água é paga sempre com um mês de defasagem: janeiro quita dezembro; fevereiro quita janeiro.
+  const monthlyWater=target.billTemplates.find(x=>x.id==="seed-water");
+  if(monthlyWater){
+    if(monthlyWater.startMonth!=="2027-02"){monthlyWater.startMonth="2027-02";changed=true;}
+    if(monthlyWater.name!=="Água — conta do mês anterior"){monthlyWater.name="Água — conta do mês anterior";changed=true;}
+  }
+  // Remove apenas o lançamento automático zerado de água de janeiro, se ainda estiver em aberto.
+  const januaryWaterIndex=(target.bills||[]).findIndex(x=>x.id==="seed-water-2027-01"&&!x.paid&&Number(x.amount)===0);
+  if(januaryWaterIndex>=0){target.bills.splice(januaryWaterIndex,1);changed=true;}
   // Conta de água vencida em dezembro/2026, paga em janeiro/2027: lançamento pontual, sem alterar a água recorrente.
   if(!target.billTemplates.some(x=>x.id==="seed-water-overdue")){
     target.billTemplates.push({id:"seed-water-overdue",name:"Água atrasada — conta de dezembro/2026",amount:485.96,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0});
