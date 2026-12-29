@@ -87,6 +87,19 @@ function applyPlannerDefaults(target){
   // Remove apenas o lançamento automático zerado de água de janeiro, se ainda estiver em aberto.
   const januaryWaterIndex=(target.bills||[]).findIndex(x=>x.id==="seed-water-2027-01"&&!x.paid&&Number(x.amount)===0);
   if(januaryWaterIndex>=0){target.bills.splice(januaryWaterIndex,1);changed=true;}
+  // Remove a antiga previsão de água de R$ 310, que não deve compor janeiro: em janeiro pagamos apenas a conta atrasada de R$ 485,96.
+  const obsoleteWaterBills=(target.bills||[]).filter(x=>/água|agua/i.test(String(x.name||""))&&Number(x.amount)===310&&(!x.month||x.month==="2027-01"));
+  if(obsoleteWaterBills.length){
+    const obsoleteIds=new Set(obsoleteWaterBills.map(x=>x.id));
+    target.bills=target.bills.filter(x=>!obsoleteIds.has(x.id));
+    changed=true;
+  }
+  const obsoleteWaterTemplates=(target.billTemplates||[]).filter(x=>/água|agua/i.test(String(x.name||""))&&Number(x.amount)===310);
+  if(obsoleteWaterTemplates.length){
+    const obsoleteIds=new Set(obsoleteWaterTemplates.map(x=>x.id));
+    target.billTemplates=target.billTemplates.filter(x=>!obsoleteIds.has(x.id));
+    changed=true;
+  }
   // Conta de água vencida em dezembro/2026, paga em janeiro/2027: lançamento pontual, sem alterar a água recorrente.
   if(!target.billTemplates.some(x=>x.id==="seed-water-overdue")){
     target.billTemplates.push({id:"seed-water-overdue",name:"Água atrasada — conta de dezembro/2026",amount:485.96,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0});
