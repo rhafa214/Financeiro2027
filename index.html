@@ -1413,6 +1413,58 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
 }
 @media(min-width:681px) and (max-width:980px){.goal-showcase{gap:14px!important}.goal-card-art{height:190px!important;min-height:190px!important}}
 
+
+/* Cards de metas — fotografia real e grade 2 colunas também no celular */
+#goalTabMetas .goal-showcase{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+#goalTabMetas .goal-showcase .goal-card{min-width:0!important;min-height:0!important;padding:0!important;border:1px solid rgba(42,67,50,.10)!important;border-radius:21px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 8px 24px rgba(34,54,40,.10)!important}
+#goalTabMetas .goal-card-button{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;background:#fff!important;text-align:left!important}
+#goalTabMetas .goal-card-art{position:relative!important;display:block!important;width:100%!important;height:clamp(112px,19vw,190px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;background:#e8ece5!important}
+#goalTabMetas .goal-card-art:before{display:none!important}
+#goalTabMetas .goal-card-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;transform:none!important;filter:none!important}
+#goalTabMetas .goal-art-car .goal-card-image{object-position:center 56%!important}
+#goalTabMetas .goal-art-nordeste .goal-card-image{object-position:center 55%!important}
+#goalTabMetas .goal-art-aparecida .goal-card-image{object-position:center 48%!important}
+#goalTabMetas .goal-art-birthday .goal-card-image{object-position:center 50%!important}
+#goalTabMetas .goal-art-christmas .goal-card-image{object-position:center 52%!important}
+#goalTabMetas .goal-art-reserve .goal-card-image{object-position:center 52%!important}
+#goalTabMetas .goal-art-work .goal-card-image{object-position:center 50%!important}
+#goalTabMetas .goal-art-wardrobe .goal-card-image{object-position:center 45%!important}
+#goalTabMetas .goal-art-wedding .goal-card-image{object-position:center 50%!important}
+#goalTabMetas .goal-card-content{display:flex!important;flex-direction:column!important;min-height:145px!important;padding:13px 14px 14px!important;background:linear-gradient(180deg,#fff,#fcfcf9)!important}
+#goalTabMetas .goal-card-topline{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;margin:0 0 8px!important}
+#goalTabMetas .goal-status{position:static!important;padding:5px 8px!important;border-radius:30px!important;background:#edf4ed!important;color:#3c6948!important;font:800 8px Manrope!important;white-space:nowrap!important}
+#goalTabMetas .goal-open-hint{position:static!important;padding:5px 7px!important;border-radius:30px!important;background:#f4f5f0!important;color:#718073!important;font:700 8px Manrope!important;white-space:nowrap!important}
+#goalTabMetas .goal-card-title{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;margin:0 0 5px!important;color:#294536!important;font:800 13px/1.28 Manrope!important;letter-spacing:-.2px!important;text-shadow:none!important}
+#goalTabMetas .goal-card-subtitle{color:#7e8a7e!important;font:700 10px/1.35 Nunito!important;text-shadow:none!important}
+#goalTabMetas .goal-card-footer{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:5px!important;margin-top:auto!important;padding-top:12px!important}
+#goalTabMetas .goal-card-footer strong{color:#294c3c!important;font:800 12px Manrope!important;letter-spacing:-.2px!important;text-shadow:none!important}
+#goalTabMetas .goal-card-footer small{color:#839084!important;font:800 8px Manrope!important;white-space:nowrap!important;text-shadow:none!important}
+#goalTabMetas .goal-card-button .progress-track{height:5px!important;margin:8px 0 0!important;border-radius:20px!important;background:#edf0e9!important;overflow:hidden!important}
+#goalTabMetas .goal-card-button .progress-fill{border-radius:20px!important;background:linear-gradient(90deg,#6d9a76,#b5cba9)!important}
+#goalDetailBody .goal-profile-cover{height:230px!important;padding:0!important;overflow:hidden!important;border-radius:19px!important;background:#e8ece5!important}
+#goalDetailBody .goal-profile-cover img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+@media(max-width:680px){
+ #goalTabMetas .goal-showcase{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #goalTabMetas .goal-showcase .goal-card{border-radius:16px!important}
+ #goalTabMetas .goal-card-art{height:clamp(105px,31vw,132px)!important}
+ #goalTabMetas .goal-card-content{min-height:142px!important;padding:10px 10px 11px!important}
+ #goalTabMetas .goal-card-topline{margin-bottom:7px!important}
+ #goalTabMetas .goal-status,#goalTabMetas .goal-open-hint{font-size:7px!important;padding:4px 6px!important}
+ #goalTabMetas .goal-card-title{font-size:11px!important;line-height:1.25!important}
+ #goalTabMetas .goal-card-subtitle{font-size:9px!important}
+ #goalTabMetas .goal-card-footer{padding-top:10px!important}
+ #goalTabMetas .goal-card-footer strong{font-size:10px!important}
+ #goalTabMetas .goal-card-footer small{font-size:7px!important}
+ #goalTabMetas .goal-card-button .progress-track{height:4px!important;margin-top:7px!important}
+ #goalDetailBody .goal-profile-cover{height:190px!important}
+}
+@media(max-width:360px){
+ #goalTabMetas .goal-showcase{gap:8px!important}
+ #goalTabMetas .goal-card-content{padding:9px!important}
+ #goalTabMetas .goal-card-title{font-size:10px!important}
+ #goalTabMetas .goal-card-footer strong{font-size:9px!important}
+}
+
 </style>
   <title>Planner Financeiro Familiar</title>
 </head>
@@ -1727,7 +1779,7 @@ body{background:linear-gradient(180deg,#f8f5ed 0%,#f5f3ec 100%)}
       if (button && !window.__plannerAuthModuleReady) { const box = document.getElementById('authError'); if (box) box.textContent = 'O login ainda não conseguiu carregar. Atualize a página; se persistir, envie esta mensagem.'; }
     }, true);
   </script>
-  <script src="./app.js?v=75"></script>
+  <script src="./app.js?v=76"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
