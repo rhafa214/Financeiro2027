@@ -78,6 +78,11 @@ function applyPlannerDefaults(target){
   }
   if(!target.monthlyPlans || typeof target.monthlyPlans!=="object")target.monthlyPlans={};
   const defaults=seededState();
+  // Conta de água vencida em dezembro/2026, paga em janeiro/2027: lançamento pontual, sem alterar a água recorrente.
+  if(!target.billTemplates.some(x=>x.id==="seed-water-overdue")){
+    target.billTemplates.push({id:"seed-water-overdue",name:"Água atrasada — conta de dezembro/2026",amount:485.96,dueDay:null,startMonth:"2027-01",endMonth:"2027-01",member:"Família",kind:"variable",recurrence:"once",installmentCurrent:1,installmentTotal:0});
+    changed=true;
+  }
   // Financiamento do Corsa: janeiro/2027 passa a ser a parcela 15 de 36.
   const carFinance=target.billTemplates.find(x=>x.id==="seed-car-finance");
   if(carFinance){
@@ -97,7 +102,7 @@ function applyPlannerDefaults(target){
   const januaryLaser=target.bills?.find(x=>x.id==="seed-laser-2027-01");
   if(januaryLaser && Number(januaryLaser.amount)===120){januaryLaser.amount=240;januaryLaser.note="Valor excepcional: dezembro/2026 em atraso + janeiro/2027." ;changed=true}
   if(!target.monthlyBufferByMonth || typeof target.monthlyBufferByMonth!=="object")target.monthlyBufferByMonth={};
-  if(target.monthlyBufferByMonth["2027-01"]===undefined || Number(target.monthlyBufferByMonth["2027-01"])===1000){target.monthlyBufferByMonth["2027-01"]=880;changed=true}
+  if(target.monthlyBufferByMonth["2027-01"]===undefined || [880,1000].includes(Number(target.monthlyBufferByMonth["2027-01"]))){target.monthlyBufferByMonth["2027-01"]=1000.53;changed=true}
   // Atualiza a meta de Aparecida sem alterar o valor já guardado pela família.
   const aparecida=target.goals?.find(x=>x.id==="seed-goal-aparecida");
   if(aparecida){const note="Meta de planejamento: orçamento estimado entre R$ 3.230 e R$ 4.250, sem incluir o kit de comando do Corsa (meta separada). Inclui passeio de um dia em Ubatuba, com retorno no fim da tarde se o cansaço permitir. Datas dependem do calendário de trabalho. Não há depósito mensal fixo: definir mês a mês conforme o orçamento real e entradas extras confirmadas.";if(aparecida.name!=="Aparecida + Ubatuba — dezembro/2027"||aparecida.target!==4250||aparecida.note!==note){aparecida.name="Aparecida + Ubatuba — dezembro/2027";aparecida.target=4250;aparecida.note=note;changed=true}aparecida.theme="trip";aparecida.icon="⛪";aparecida.description="Viagem em família prevista para dezembro. Inclui os ingressos do retiro/evento em Aparecida e um passeio de um dia em Ubatuba. A ideia é voltar no fim da tarde, mas o descanso e o cansaço da família serão considerados na hora.";aparecida.checklist=aparecida.checklist||JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-aparecida").checklist));}
@@ -129,7 +134,7 @@ function applyPlannerDefaults(target){
   for(const g of target.goals||[]){const fresh=defaults.goals.find(x=>x.id===g.id);if(fresh){for(const key of ["theme","icon","description","checklist"]){if(g[key]===undefined&&fresh[key]!==undefined){g[key]=JSON.parse(JSON.stringify(fresh[key]));changed=true}}}}
   if(!(target.goals||[]).some(x=>x.id==="seed-goal-cecilia")){target.goals.push(JSON.parse(JSON.stringify(defaults.goals.find(x=>x.id==="seed-goal-cecilia"))));changed=true}
   // Aportes planejados de janeiro: os valores são orientações, não depósitos automáticos.
-  const januaryDestinations={"seed-fund-cecilia-own":1000,"seed-fund-wardrobe":0,"seed-fund-car-kit":400,"seed-fund-nordeste":150,"seed-fund-aparecida":200,"seed-fund-christmas":106.49,"seed-fund-emergency-2027":0};
+  const januaryDestinations={"seed-fund-cecilia-own":1000,"seed-fund-wardrobe":0,"seed-fund-car-kit":300,"seed-fund-nordeste":100,"seed-fund-aparecida":150,"seed-fund-christmas":130,"seed-fund-emergency-2027":0};
   for(const fund of target.funds){
     if(Object.prototype.hasOwnProperty.call(januaryDestinations,fund.id)){
       if(!fund.monthlyDestinations||fund.monthlyDestinations["2027-01"]!==januaryDestinations[fund.id]){
